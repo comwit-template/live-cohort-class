@@ -35,7 +35,7 @@ export function DescriptionSection(props: {
       </AdminSection>
       <AdminSection title="소개">
         <ToolbarEditor
-          aria-label="강의 소개"
+          aria-label="과정 소개"
           defaultValue={props.draft.description}
           value={props.draft.description}
           onChange={(description) => props.onChange({ description })}

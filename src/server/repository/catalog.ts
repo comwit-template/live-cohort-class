@@ -510,7 +510,7 @@ export async function removeInstructor(id: string, actorId: string) {
       .from(courses)
       .where(and(eq(courses.instructorId, id), isNull(courses.deletedAt)))
       .limit(1);
-    ensure(!used.length, "강의에 연결된 강사는 삭제할 수 없습니다. 강의에서 먼저 해제해주세요.");
+    ensure(!used.length, "과정에 연결된 강사는 삭제할 수 없습니다. 과정에서 먼저 해제해주세요.");
     add(
       tx
         .update(instructors)

@@ -1,6 +1,6 @@
 {
   "id": "session_test_001",
-  "name": "my-app",
+  "name": "semester",
   "version": "1.0.0",
   "private": true,
   "imports": {
@@ -23,6 +23,7 @@
     "storybook:build": "storybook build -o storybook-static",
     "test": "vitest run",
     "seed:catalog": "node scripts/run-server-script.mjs seed:catalog",
+    "brand:icons": "node scripts/brand-icons.mjs",
     "admin:create": "node scripts/run-server-script.mjs admin:create",
     "admin:path": "node .agents/scripts/setup-admin-path.mjs",
     "validate:storybook": "tsc --project .storybook/tsconfig.json --noEmit && oxlint .storybook",

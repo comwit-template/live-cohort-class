@@ -20,4 +20,7 @@ export const content = {
       .filter((item) => item.active)
       .sort((a, b) => a.position - b.position),
   ),
+  works: mockApi<ContentAPI["works"]>((db) =>
+    db.works.filter((item) => item.visible).sort((a, b) => a.position - b.position),
+  ),
 } satisfies ContentAPI;

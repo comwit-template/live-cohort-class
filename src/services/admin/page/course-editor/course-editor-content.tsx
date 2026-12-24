@@ -46,9 +46,9 @@ export function CourseEditorContent({ courseId }: { courseId: string | null }) {
         }}
       >
         <AdminPageHeader
-          title={courseId ? "강의 수정" : courseText.addCourse}
+          title={courseId ? "과정 수정" : courseText.addCourse}
           backHref={adminRoutes.courses}
-          backLabel="강의 목록"
+          backLabel="과정 목록"
           badge={
             ready && courseId ? (
               <StatusBadge

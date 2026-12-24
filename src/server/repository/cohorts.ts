@@ -499,7 +499,7 @@ export async function save(input: CohortInput, actorId: string) {
     ensure(course, "과정을 찾을 수 없습니다.");
     ensure(
       course.format === "cohort",
-      "기수제 과정에만 기수를 만들 수 있습니다. 강의에서 운영 방식을 먼저 바꿔주세요.",
+      "기수제 과정에만 기수를 만들 수 있습니다. 과정에서 운영 방식을 먼저 바꿔주세요.",
     );
     if (input.id) {
       const found = await findOne(tx, id);

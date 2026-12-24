@@ -75,14 +75,14 @@ export function GrantDialog(props: {
               });
           }}
         >
-          <TextField label="강의" required>
+          <TextField label="과정" required>
             <Select value={courseId || undefined} onValueChange={(value) => {
                 setCourseId(value);
                 setCohortId("");
               }}
             >
-              <SelectTrigger className="w-full" aria-label="강의">
-                <SelectValue placeholder="강의 선택" />
+              <SelectTrigger className="w-full" aria-label="과정">
+                <SelectValue placeholder="과정 선택" />
               </SelectTrigger>
               <SelectContent>
                 {props.courses.map((c) => (

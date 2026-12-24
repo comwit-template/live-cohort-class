@@ -11,6 +11,7 @@ import {
   weekStarts,
 } from "@/lib/course";
 import { sampleCohorts, sampleData } from "@/lib/sample-course";
+import { realDates } from "@/lib/sample-course/cohorts";
 
 const at = (text: string) => new Date(`${text}+09:00`);
 const cohort = {
@@ -123,8 +124,19 @@ it("writes a calendar file phones can read", () => {
   expect(unfolded).toContain("UID:c1-1@semester");
 });
 
+it("gives every sample cohort a course, its weeks and a recruiting period that fits", () => {
+  for (const item of sampleCohorts()) {
+    const course = sampleData.courses.find((entry) => entry.id === item.courseId)!;
+    const view = cohortView(item, empty);
+    expect(view.dates, item.id).toHaveLength(course.sections.length);
+    expect(item.enrollFrom <= item.enrollUntil, item.id).toBe(true);
+    expect(item.enrollUntil <= view.startsAt.slice(0, 10), item.id).toBe(true);
+  }
+});
+
 // 견본은 언제 열어 보아도 신청할 수 있는 기수, 대기할 수 있는 기수, 진행 중인 기수가 있어야 한다.
-it.each([
+// 학교의 실제 날짜를 적은 뒤에는 보지 않는다.
+it.skipIf(realDates).each([
   "2026-12-24T18:00:00",
   "2027-01-03T23:59:59",
   "2027-01-04T00:00:00",
@@ -138,6 +150,6 @@ it.each([
   expect(views.some((view) => view.canEnroll)).toBe(true);
   expect(views.some((view) => view.canWait)).toBe(true);
   expect(views.some((view) => view.stage === "running")).toBe(true);
-  expect(pickCohort(views.filter((view) => view.courseId === "poster"))?.canEnroll).toBe(true);
-  for (const view of views) expect(view.dates).toHaveLength(8);
+  const open = views.find((view) => view.canEnroll)!;
+  expect(pickCohort(views.filter((view) => view.courseId === open.courseId))?.canEnroll).toBe(true);
 });

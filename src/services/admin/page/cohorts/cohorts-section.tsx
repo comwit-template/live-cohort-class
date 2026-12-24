@@ -144,7 +144,7 @@ export function CohortsSection(props: {
             title={
               props.courses.length
                 ? "아직 만든 기수가 없습니다"
-                : "기수제 과정이 없습니다. 강의에서 운영 방식을 기수제로 바꿔주세요"
+                : "기수제 과정이 없습니다. 과정에서 운영 방식을 기수제로 바꿔주세요"
             }
           />
         )}

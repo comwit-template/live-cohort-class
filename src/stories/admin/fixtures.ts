@@ -544,7 +544,7 @@ export const bannerRows: BannerView[] = [
     ...banner,
     id: "0195aa00-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
     title: "신규 강의: TypeScript 타입 설계 패턴",
-    image: { url: "/file.svg", width: 1600, height: 600, thumb: "/file.svg" },
+    image: { url: "/sample/desk-3.webp", width: 1600, height: 600, thumb: "/sample/desk-3.webp" },
     linkUrl: `/courses/${courseRows[1].id}`,
     position: 1,
     active: false,

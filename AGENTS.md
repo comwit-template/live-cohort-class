@@ -24,57 +24,70 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 
 ---
 
-## Current state: sample platform, database not connected
+## Current state: sample school, database not connected
 
-- Tables, migrations and the admin are ready. **The database and storage are not
-  connected yet**, and every course, price and instructor on screen is a sample.
+- SEMESTER is a small design school that teaches in live 8-week cohorts. Tables,
+  migrations and the admin are ready. **The database and storage are not connected
+  yet**, and every course, cohort, price, instructor and student work is a sample.
 - `src/lib/course-mode.ts` decides. Unless `NEXT_PUBLIC_COURSE_MODE=live`,
-  `src/services/app/state/source.ts` picks `src/lib/sample-course`, and enrolments,
-  progress, questions and reviews stay in the visitor's browser. There is no login or
-  payment, and the account pages render only in the browser (`VisitorOnly`).
-- Until then, change courses, curriculum, instructors, bundles, banners and notices in
-  `src/lib/sample-course/items.ts`, pictures in `public/sample/`, and the platform name,
-  contact hours and operator details in `src/lib/site-info.ts`.
+  `src/services/app/state/source.ts` picks `src/lib/sample-course`, and applications,
+  waiting requests, progress and questions stay in the visitor's browser. There is no
+  login or payment, and the account pages render only in the browser (`VisitorOnly`).
+- Until then, change courses, weeks, instructors, works, banners and notices in
+  `src/lib/sample-course/items.ts`, cohorts in `src/lib/sample-course/cohorts.ts`,
+  pictures in `public/sample/`, and the name, contact hours and operator details in
+  `src/lib/site-info.ts`.
+- Sample cohort dates are counted from this week so one is always open. They become
+  fixed when `pnpm seed:catalog` copies them; write real dates before that. Anything
+  that reads them must run at request time (`connection()`), never at build time.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
   message below (`src/lib/setup-prompt.ts`). Keep the three copies identical.
 - **Tell a new owner where they are.** When a conversation starts without a clear task,
-  or after the first request is done, say once in two short sentences that the platform
+  or after the first request is done, say once in two short sentences that the school
   is running on samples with no database or image storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 강의에 맞게 바꿔 줘.
+  > 이 사이트를 내 강의에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 문의 시간:
-  > 대표 강의와 가격:
-  > 강사 이름과 소개:
+  > 학교나 강의 이름:
+  > 가르치는 과정과 가격:
+  > 기수마다 시작일과 정원:
+  > 라이브 요일과 시각, 회차:
+  > 주차별 내용과 과제:
+  > 강사 소개:
+  > 환불 기준:
   > 원하는 색이나 분위기:
   >
-  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 강의를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 이미지 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 수강 신청을 받게 바꿔서 배포해 줘.
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 과정을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 수강 신청을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_COURSE_MODE=live`.
 - That message, filled in or not, means the whole `open-course` skill: check what was
-  given, ask for the blanks once, fit the platform to the business, connect both
+  given, ask for the blanks once, fit the school to the business, connect both
   resources, copy it with `pnpm seed:catalog`, prepare the admin, switch and publish.
-- "DB 연동해줘", "스토리지 연동해줘", or a request to edit courses in the admin, start
-  selling or take enrolments mean the same skill from its connect step, with the sample
+- "DB 연동해줘", "스토리지 연동해줘", or a request to edit courses in the admin, open a
+  cohort or take enrolments mean the same skill from its connect step, with the sample
   as it is.
 - Never add a second sample path or connect sample enrolments to payment.
-- The home shows the admin's banners first (low, swipeable, with optional text), then
-  categories and courses straight after. Do not fill the first screen with one static
-  picture.
+- The home opens on the wall: student works hang in a grid around one blank cell that
+  holds the next cohort. The wall photo and its line are the first banner, the works
+  come from `works`, and swiping swaps one poster at a time. Keep orange (`--point`)
+  to one place per screen.
 
-## First course platform request
+## Cohorts
 
-For the first learner-screen request in a generated project, use the `course-setup`
-skill while it is installed. It settles the brand from the project's references,
-preserves course/enrollment/payment/admin behavior, shapes the sample platform and
-removes only its own bootstrap files after successful checks. Do not run that
-one-time cleanup in this source repository.
+- `src/lib/course/cohort.ts` is the only place that decides recruiting state, week
+  dates, this week and order. Screens, the sample and the server all call it; do not
+  compare dates or count seats elsewhere.
+- Recruiting days are Korean dates (`YYYY-MM-DD`, last day included). Never compare
+  them with a UTC date.
+- `cohortRepository.ensureSeat` runs inside `atomic()` in `orders.create`. Seats in use
+  are active enrolments, unexpired or processing orders, and unexpired offers. Every new
+  way to open an enrolment must pass a `cohortId` and check the seat the same way.
+- While anyone waits, a freed seat is not public; the admin offers it for 48 hours.
+- `cohorts.liveUrl` leaves the server only through `presentSemester` and the admin.
+- Courses with `format: "always"` skip all of this. Cohort courses cannot be bundled.
 
 ## Development Flow
 

@@ -39,6 +39,10 @@ export function resetApiMocks(next: ApiMockOptions = {}) {
       questions: [],
       notices: [],
       banners: [],
+      cohorts: [],
+      waits: [],
+      semesters: [],
+      works: [],
       students: [],
     });
     data.player = {

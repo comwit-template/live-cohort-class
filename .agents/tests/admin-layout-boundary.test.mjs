@@ -223,6 +223,7 @@ function clientParts() {
     },
     '@comwit/ui/icons': icons,
     'lucide-react': icons,
+    '@/lib/site-info': load('src/lib/site-info.ts'),
     '@/lib/components/brand-mark': { BrandMark: Icon },
     '@/lib/admin-routes': routes,
     '@/services/admin/state/user': { useAdminUser },

@@ -70,14 +70,14 @@ export const manageActions = action<ManageActions>(({ state }) => {
           await this.loadDraft(saved);
           await this.model.list.refetch();
         },
-        "강의를 저장했습니다.",
+        "과정을 저장했습니다.",
       );
       return saved;
     }
     async archive(id: string) {
       if (
         !(await popup.confirm({
-          title: "강의를 보관할까요?",
+          title: "과정을 보관할까요?",
           description: "공개 목록에서 내려가고 기존 수강은 유지됩니다.",
         }))
       )
@@ -88,7 +88,7 @@ export const manageActions = action<ManageActions>(({ state }) => {
           await adminCourses.archive(id);
           await this.model.list.refetch();
         },
-        "강의를 보관했습니다.",
+        "과정을 보관했습니다.",
       );
     }
     async saveCategory(input: CategoryInput) {
@@ -124,7 +124,7 @@ export const manageActions = action<ManageActions>(({ state }) => {
       if (
         !(await popup.confirm({
           title: "강사를 삭제할까요?",
-          description: "연결된 강의의 강사 정보가 비워집니다.",
+          description: "연결된 과정의 강사 정보가 비워집니다.",
           destructive: true,
         }))
       )

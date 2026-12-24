@@ -36,6 +36,8 @@ export function openEnrollment(
     userEmail: owner.userEmail,
     userName: owner.userName,
     orderId: owner.orderId,
+    cohortId: null,
+    cohortName: null,
     source: owner.source,
     sourceLabel: statusLabel(owner.source),
     status: "active",

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { bannerSchema, courseSchema } from "@/lib/course";
+import { bannerSchema, cohortView, courseSchema } from "@/lib/course";
 import {
   sampleCatalog,
   sampleCohorts,
@@ -123,7 +123,13 @@ it.skipIf(!products.length)("opens every course of a bundle", async () => {
   ]);
 });
 
-it.each([
+// 실제 날짜를 적은 뒤에는 오늘 모집 중인 기수가 없을 수 있다.
+const views = sampleCohorts().map((item) =>
+  cohortView(item, { taken: 0, waiting: 0 }),
+);
+const open = views.some((view) => view.canEnroll);
+const waiting = views.some((view) => view.canWait);
+it.skipIf(!open).each([
   ["saved", false],
   ["blocked", true],
 ])(
@@ -191,7 +197,7 @@ it.each([
   },
 );
 
-it("keeps closed cohorts shut and takes a waiting request in the browser only", async () => {
+it.skipIf(!open || !waiting)("keeps closed cohorts shut and takes a waiting request in the browser only", async () => {
   const listed = (await sampleCatalog.findAll(everything, page)).items;
   const cohort = listed.flatMap((course) => course.cohorts).find((c) => c.canWait)!;
   const input = { itemType: "course", itemId: cohort.courseId, cohortId: cohort.id } as const;

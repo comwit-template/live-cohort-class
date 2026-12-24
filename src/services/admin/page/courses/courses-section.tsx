@@ -32,7 +32,7 @@ export function CoursesSection(props: CoursesSectionProps) {
   const columns: ColumnDef<CourseSummary>[] = [
     {
       accessorKey: "title",
-      header: "강의",
+      header: "과정",
       cell: ({ row }) => (
         <div className="flex items-center gap-3">
           {row.original.thumbnail ? (

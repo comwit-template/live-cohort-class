@@ -87,6 +87,9 @@ const plan: SampleCohort[] = [
   },
 ];
 
+/** 학교의 실제 날짜를 적었는지. 하나라도 적으면 "언제나 모집 중"을 보는 테스트를 건너뛴다. */
+export const realDates = plan.some((item) => typeof item.start === "string");
+
 export type SampleCohortRules = CohortRules & {
   id: string;
   courseId: string;

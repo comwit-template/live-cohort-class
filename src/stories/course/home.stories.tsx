@@ -13,10 +13,10 @@ const meta = {
     nextjs: { appDirectory: true, navigation: { pathname: "/" } },
   },
   render: () => (
-    <>
+    <div className="sem">
       <SiteHeader />
       <Home />
-    </>
+    </div>
   ),
   tags: ["!autodocs"],
 } satisfies Meta;
@@ -28,24 +28,16 @@ export const Sample: Story = {
   parameters: { apiMock: { data: sampleStore } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // 견본의 배너 수와 글에 기대지 않는다: 있는 만큼만 넘겨 본다.
-    const [first, second] = sampleStore.banners;
-    if (first?.headline)
-      await expect(await canvas.findByText(first.headline)).toBeVisible();
-    if (second) {
-      await userEvent.click(canvas.getByRole("button", { name: "다음 배너" }));
-      await expect(
-        await canvas.findByText(`2 / ${sampleStore.banners.length}`),
-      ).toBeVisible();
-      if (second.headline)
-        await expect(
-          canvas.getByRole("link", { name: new RegExp(second.headline) }),
-        ).toHaveAttribute("href", second.linkUrl);
+    // 견본의 문구와 작업 수에 기대지 않는다: 있는 만큼만 넘겨 본다.
+    const [wall] = sampleStore.banners;
+    if (wall?.headline) await expect(await canvas.findByText(wall.headline)).toBeVisible();
+    const [last] = sampleStore.works.slice(14);
+    if (last) {
+      await userEvent.click(await canvas.findByRole("button", { name: "다음 포스터 붙이기" }));
+      await expect(await canvas.findByRole("heading", { level: 1 })).toHaveTextContent(last.title);
     }
     await expect(
-      await canvas.findByRole("link", {
-        name: new RegExp(sampleStore.courses[0].title),
-      }),
+      (await canvas.findAllByRole("link", { name: new RegExp(sampleStore.courses[0].title) }))[0],
     ).toBeVisible();
   },
 };

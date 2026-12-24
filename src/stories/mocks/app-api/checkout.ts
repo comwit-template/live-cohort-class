@@ -43,7 +43,12 @@ function alreadyOwned(db: MockData, itemType: ItemType, itemId: string) {
 
 function buildQuote(
   db: MockData,
-  input: { itemType: ItemType; itemId: string; couponCode: string | null },
+  input: {
+    itemType: ItemType;
+    itemId: string;
+    cohortId: string | null;
+    couponCode: string | null;
+  },
 ): QuoteView & { coupon: CouponView | null } {
   const item = findItemForSale(db, input.itemType, input.itemId);
   const listPrice = item.price;
@@ -75,10 +80,23 @@ function buildQuote(
     }
   }
   const total = item.salePrice - discountByCoupon;
+  const course = db.courses.find((entry) => entry.id === input.itemId);
+  const cohort = course?.cohorts.find((entry) => entry.id === input.cohortId) ?? null;
+  const blocked =
+    course?.format !== "cohort"
+      ? null
+      : !cohort
+        ? "기수를 골라주세요."
+        : cohort.canEnroll
+          ? null
+          : "모집이 끝났어요. 대기 신청을 남겨주세요.";
   return {
     itemType: input.itemType,
     itemId: item.id,
     itemTitle: item.title,
+    cohort,
+    blocked,
+    refundPolicy: course?.refundPolicy ?? "",
     requiresContact: total === 0,
     listPrice,
     listPriceLabel: formatMoney(listPrice),
@@ -128,6 +146,7 @@ export const checkout = {
       throw new Error(
         input.itemType === "course" ? "이미 수강 중인 강의입니다." : "이미 구매한 상품입니다.",
       );
+    if (quote.blocked) throw new Error(quote.blocked);
     if (quote.couponError) throw new Error(quote.couponError);
     const free = quote.total === 0;
     if (free && !input.contact)

@@ -13,6 +13,7 @@ export const adminBanners = {
       id,
       title: input.title,
       image: input.image,
+      mobileImage: input.mobileImage,
       linkUrl: input.linkUrl,
       headline: input.headline,
       text: input.text,

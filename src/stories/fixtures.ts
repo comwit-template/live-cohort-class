@@ -1,13 +1,15 @@
 import {
+  cohortView,
   formatDuration,
   formatMoney,
   formatOrderNumber,
   formatRating,
 } from "@/lib/course";
 import { kstCompactDateTime } from "@/lib/kst";
-import { sampleData } from "@/lib/sample-course";
+import { sampleCohorts, sampleData } from "@/lib/sample-course";
 import type { ImageAsset } from "@/lib/image";
 import type {
+  AdminCohortView,
   BannerView,
   CategoryView,
   CertificateView,
@@ -40,10 +42,10 @@ import type { ListQuery } from "@/services/admin/_components/course";
 // ── 공통 ─────────────────────────────────────────────────────────
 const at = (iso: string) => kstCompactDateTime(new Date(iso));
 export const thumbnail: ImageAsset = {
-  url: "/window.svg",
+  url: "/sample/live-1.webp",
   width: 1280,
   height: 720,
-  thumb: "/window.svg",
+  thumb: "/sample/live-1.webp",
 };
 
 export const category: CategoryView = {
@@ -101,6 +103,8 @@ export const fullSections: SectionView[] = [
     id: sectionIds[0],
     title: "시작하기",
     position: 0,
+    assignment: "",
+    supplies: "",
     durationSeconds: 1200,
     durationLabel: formatDuration(1200),
     lessons: [
@@ -123,6 +127,8 @@ export const fullSections: SectionView[] = [
     id: sectionIds[1],
     title: "라우팅과 데이터",
     position: 1,
+    assignment: "",
+    supplies: "",
     durationSeconds: 2100,
     durationLabel: formatDuration(2100),
     lessons: [
@@ -176,6 +182,10 @@ export const courseSummary: CourseSummary = {
   discountEndsLabel: at("2026-12-31T23:59:00+09:00"),
   discountEndsAt: "2026-12-31T14:59:00.000Z",
   isFree: false,
+  format: "always",
+  liveMinutes: 120,
+  weekCount: 2,
+  cohorts: [],
   lessonCount: 4,
   totalDurationSeconds: 3300,
   totalDurationLabel: formatDuration(3300),
@@ -190,6 +200,8 @@ export const course: CourseView = {
   ...courseSummary,
   description:
     "## 이런 분께 추천해요\n\nReact 는 알지만 Next.js 앱 라우터가 낯선 분, 실무 폴더 구조가 궁금한 분.\n\n## 배우는 내용\n\n- 레이아웃·페이지·로딩 UI\n- 서버 액션과 재검증\n- 배포까지 한 번에",
+  scene: null,
+  refundPolicy: "",
   instructor,
   sections: publicSections,
   enrollment: null,
@@ -215,6 +227,8 @@ export const enrollment: EnrollmentView = {
   userEmail: student.email,
   userName: student.name,
   orderId: "0195aa00-3333-7333-8333-333333333333",
+  cohortId: null,
+  cohortName: null,
   source: "order",
   sourceLabel: "결제",
   status: "active",
@@ -376,6 +390,9 @@ export const quote: QuoteView = {
   itemType: "course",
   itemId: course.id,
   itemTitle: course.title,
+  cohort: null,
+  blocked: null,
+  refundPolicy: "",
   requiresContact: false,
   listPrice: 99000,
   listPriceLabel: formatMoney(99000),
@@ -432,7 +449,7 @@ export const product: ProductView = {
   title: "Next.js 앱 라우터 치트시트 (PDF)",
   slug: "nextjs-app-router-cheatsheet",
   summary: "강의 핵심을 12쪽으로 압축한 치트시트와 스타터 템플릿",
-  thumbnail: { url: "/file.svg", width: 1280, height: 720, thumb: "/file.svg" },
+  thumbnail: { url: "/sample/desk-3.webp", width: 1280, height: 720, thumb: "/sample/desk-3.webp" },
   categoryId: category.id,
   categoryName: category.name,
   kind: "file",
@@ -602,7 +619,8 @@ export const notice: NoticeView = {
 export const banner: BannerView = {
   id: "0195aa00-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
   title: "가을 맞이 전 강의 30% 할인",
-  image: { url: "/globe.svg", width: 1600, height: 600, thumb: "/globe.svg" },
+  image: { url: "/sample/live-3.webp", width: 1600, height: 600, thumb: "/sample/live-3.webp" },
+  mobileImage: null,
   linkUrl: "/courses",
   headline: "",
   text: "",
@@ -665,14 +683,32 @@ export const settings: SettingsView = {
   appUrl: "https://academy.example.test",
 };
 
-/** 견본 플랫폼을 채운 화면. 관리자 화면을 소개용으로 찍을 때도 쓴다: `parameters: { apiMock: { data: sampleStore } }` */
+/** 견본 기수. 신청 수는 지어내지 않고 모두 0으로 둔다. */
+const cohortViews = (now = Date.now()) =>
+  sampleCohorts(now).map((item) => cohortView(item, { taken: 0, waiting: 0 }, now));
+/** 견본 학교를 채운 화면. 관리자 화면을 소개용으로 찍을 때도 쓴다: `parameters: { apiMock: { data: sampleStore } }` */
 export const sampleStore = {
   ...sampleData,
   courses: sampleData.courses.map((item) => ({
     ...item,
+    cohorts: cohortViews().filter((cohort) => cohort.courseId === item.id),
     createdLabel: course.createdLabel,
     publishedLabel: course.publishedLabel,
   })),
+  cohorts: cohortViews()
+    .map((cohort): AdminCohortView => ({
+      ...cohort,
+      courseTitle: sampleData.courses.find((item) => item.id === cohort.courseId)!.title,
+      liveUrl: "",
+      visible: true,
+      taken: 0,
+      enrolled: 0,
+      waiting: 0,
+      offered: 0,
+    }))
+    .sort((a, b) => b.startsAt.localeCompare(a.startsAt)),
+  waits: [],
+  semesters: [],
   enrollments: [],
   purchases: [],
   reviews: [],

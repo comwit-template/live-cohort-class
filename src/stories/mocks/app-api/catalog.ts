@@ -73,6 +73,7 @@ export const catalog = {
     return course ? withEnrollment(db, course) : null;
   }),
   categories: mockApi<CatalogAPI["categories"]>((db) => db.categories),
+  instructors: mockApi<CatalogAPI["instructors"]>((db) => db.instructors),
   reviews: mockApi<CatalogAPI["reviews"]>((db, courseId, page) =>
     paginate(
       db.reviews.filter(

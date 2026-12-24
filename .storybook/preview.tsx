@@ -5,6 +5,7 @@ import { PreviewState } from "../src/stories/mocks/preview-state";
 import { resetApiMocks } from "../src/stories/mocks/runtime";
 import { resetAuthMocks } from "../src/stories/mocks/auth-client";
 import { resetPaymentMocks } from "../src/stories/mocks/payment-sdk";
+import "@fontsource-variable/sofia-sans-extra-condensed";
 import "../src/app/globals.css";
 import "./preview.css";
 const preview: Preview = {

@@ -1,14 +1,15 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "2b15418edc89c287e1746008ba78475e634fff29b971e4159f216447d8212649",
+    "src/server/db/schema.ts": "e869d42a494853c333f8174ebae1074ce1cdba6c2e31e6208d26eead92f47b04",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83",
-    "src/server/db/tables/catalog-schema.ts": "c51f2be2b4d74c760242d4e3545388541b0d9eb8092bdbb98f2bd3e0ba9af96f",
-    "src/server/db/tables/commerce-schema.ts": "1b4695f2f2a3dd59c0c799611ff7633cc936e2a5da533aef6cd35a96905983b0",
+    "src/server/db/tables/catalog-schema.ts": "97b25981e18624fee238dcd5c82269f2bb55ae4d8b3e2c02cb7a31503eef6166",
+    "src/server/db/tables/cohorts-schema.ts": "e3c50de58940a6887ed38a2dbf4441012f2bf2bdf4312e5b0a2026afae628a5b",
+    "src/server/db/tables/commerce-schema.ts": "7592f2695b3276adf50baeac6347b90b187ecec069d9524958f4f383df1a5132",
     "src/server/db/tables/community-schema.ts": "394f0733c89764fbfae910f42d10df3b167080d23ef1ffe9650115c159904fd8",
-    "src/server/db/tables/content-schema.ts": "66b5b40aa38d416b661c9bbc0fc98615eab7987a8e140ba39e71c9a814925ff3",
+    "src/server/db/tables/content-schema.ts": "7d9afd8927eabc7fc7883674130555d45c4de09836a5c4ca5a79147611210e94",
     "src/server/db/tables/coupons-schema.ts": "71ab91877108c69b9c5025000ef844a0320f4a92b4b2e0cb20dadcbc4ffe1c00",
-    "src/server/db/tables/enrollments-schema.ts": "9d68fbeba12b5d2ae82d2d1180628961fd9f3d4393ab3ad3dbf27925221f942c",
+    "src/server/db/tables/enrollments-schema.ts": "150932445f6d32ed6198be42c20e02cecd37e8bc42446b34f0774289a2c27812",
     "src/server/db/tables/operations-schema.ts": "ad63eca0288fb2ed01924e12a3050a895b12965f69093e1343946c4c83d95317",
     "src/server/db/tables/products-schema.ts": "98ebe121e13c4aa3d8fe923d46aed3977db75dba3f1ad3cc8313a759d325f26b",
     "src/server/db/tables/shared-schema.ts": "60af2ac77d0740bd0580f486d7e4317ea5107c1b888135b9036be3a656a397da"
@@ -744,6 +745,12 @@
           "primaryKey": false
         },
         {
+          "name": "mobile_image",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
           "name": "link_url",
           "type": "text",
           "nullable": false,
@@ -993,6 +1000,246 @@
           "columns": [
             "user_id",
             "issued_at"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cohort_waits",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "cohort_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "queued_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "offer_expires_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "cohort_waits_cohort_id_cohorts_id_fk",
+          "columns": [
+            "cohort_id"
+          ],
+          "targetTable": "cohorts",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "cohort_waits_user_id_app_auth__user_id_fk",
+          "columns": [
+            "user_id"
+          ],
+          "targetTable": "app_auth__user",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "cohort_waits_user_uq",
+          "unique": true,
+          "columns": [
+            "cohort_id",
+            "user_id"
+          ]
+        },
+        {
+          "name": "cohort_waits_queue_idx",
+          "unique": false,
+          "columns": [
+            "cohort_id",
+            "status",
+            "queued_at"
+          ]
+        },
+        {
+          "name": "cohort_waits_mine_idx",
+          "unique": false,
+          "columns": [
+            "user_id",
+            "status"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cohorts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "course_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "starts_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "skip_dates",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "enroll_from",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "enroll_until",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "live_url",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "visible",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "cohorts_course_id_courses_id_fk",
+          "columns": [
+            "course_id"
+          ],
+          "targetTable": "courses",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "cohorts_course_idx",
+          "unique": false,
+          "columns": [
+            "course_id",
+            "deleted_at",
+            "starts_at"
+          ]
+        },
+        {
+          "name": "cohorts_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "starts_at"
           ]
         }
       ]
@@ -1320,6 +1567,30 @@
           "primaryKey": false
         },
         {
+          "name": "scene",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "format",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "live_minutes",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "refund_policy",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
           "name": "level",
           "type": "text",
           "nullable": false,
@@ -1346,6 +1617,12 @@
         {
           "name": "status",
           "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "week_count",
+          "type": "integer",
           "nullable": false,
           "primaryKey": false
         },
@@ -1575,6 +1852,12 @@
           "primaryKey": false
         },
         {
+          "name": "cohort_id",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
           "name": "source",
           "type": "text",
           "nullable": false,
@@ -1701,6 +1984,14 @@
           "unique": false,
           "columns": [
             "order_id"
+          ]
+        },
+        {
+          "name": "enrollments_cohort_idx",
+          "unique": false,
+          "columns": [
+            "cohort_id",
+            "status"
           ]
         }
       ]
@@ -2334,6 +2625,12 @@
           "primaryKey": false
         },
         {
+          "name": "cohort_id",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
           "name": "item_title",
           "type": "text",
           "nullable": false,
@@ -2491,6 +2788,14 @@
           "unique": false,
           "columns": [
             "product_id",
+            "status"
+          ]
+        },
+        {
+          "name": "orders_cohort_idx",
+          "unique": false,
+          "columns": [
+            "cohort_id",
             "status"
           ]
         },
@@ -3826,6 +4131,18 @@
           "primaryKey": false
         },
         {
+          "name": "assignment",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "supplies",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
           "name": "position",
           "type": "integer",
           "nullable": false,
@@ -3957,6 +4274,94 @@
           ]
         }
       ]
+    },
+    {
+      "name": "works",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "course_id",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "image",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "caption",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "visible",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "works_course_id_courses_id_fk",
+          "columns": [
+            "course_id"
+          ],
+          "targetTable": "courses",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "works_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "visible",
+            "position"
+          ]
+        }
+      ]
     }
   ],
   "routes": [
@@ -4008,6 +4413,11 @@
     {
       "file": "src/app/(admin)/admin/(dashboard)/banners/page.tsx",
       "path": "/admin/banners",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(admin)/admin/(dashboard)/cohorts/page.tsx",
+      "path": "/admin/cohorts",
       "intercepted": false
     },
     {
@@ -4086,6 +4496,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(admin)/admin/(dashboard)/works/page.tsx",
+      "path": "/admin/works",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/checkout/[type]/[id]/page.tsx",
       "path": "/checkout/[type]/[id]",
       "intercepted": false
@@ -4146,8 +4561,23 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/schedule/page.tsx",
+      "path": "/schedule",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/signup/page.tsx",
       "path": "/signup",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/teachers/page.tsx",
+      "path": "/teachers",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/works/page.tsx",
+      "path": "/works",
       "intercepted": false
     }
   ]

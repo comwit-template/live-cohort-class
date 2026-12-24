@@ -43,7 +43,7 @@ export function EnrollmentsTable(props: {
     },
     {
       accessorKey: "courseTitle",
-      header: "강의",
+      header: "과정",
       cell: ({ row }) => (
         <p className="max-w-64 truncate" title={row.original.courseTitle}>
           {row.original.courseTitle}
@@ -156,7 +156,7 @@ export function EnrollmentsTable(props: {
             ]}
           />
           <FilterSelect
-            label="강의"
+            label="과정"
             value={props.filter.courseId}
             onChange={(courseId) => props.onFilter({ courseId })}
             options={props.courses.map((c) => ({ value: c.id, label: c.title }))}

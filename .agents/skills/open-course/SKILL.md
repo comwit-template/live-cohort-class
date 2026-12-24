@@ -1,6 +1,6 @@
 ---
 name: open-course
-description: Turn the sample course platform into the owner's own. Fits the name, colors, copy, courses, curriculum, instructors, prices and contact details to the business, connects database and storage, copies the categories, instructors, courses with their curriculum, bundles, banners and notices into them, prepares the admin and switches the site to live data. Use when the user sends the setup message with their business details, asks to fit the site to their courses, connect a database or storage, edit courses in the admin, start selling, take real enrolments or logins, or asks why the admin is empty or an enrolment was not received.
+description: Turn the sample cohort school into the owner's own. Fits the name, colors, copy, courses, weekly timetable, cohorts, instructors, prices and refund policy to the business, connects database and storage, copies the categories, instructors, courses with their weeks, cohorts, student works, banners and notices into them, prepares the admin and switches the site to live data. Use when the user sends the setup message with their business details, asks to fit the site to their courses, connect a database or storage, edit courses in the admin, open a cohort, start selling, take real enrolments or logins, or asks why the admin is empty or an enrolment was not received.
 ---
 
 # Open the course platform
@@ -12,7 +12,7 @@ the owner's platform, then moves it into the database so the owner edits it in t
 
 Run it from start to finish.
 
-- The setup message with business details, or "우리 강의에 맞게 바꿔 줘": fit the platform
+- The setup message with business details, or "내 강의에 맞게 바꿔 줘": fit the platform
   first (steps 1 to 3), then connect.
 - "DB 연동해줘" or "스토리지 연동해줘" alone: start at step 4 with the sample as it is.
   Copying needs both resources, so say in one sentence that you will connect both.
@@ -23,7 +23,7 @@ Run only the missing steps. Never print environment values.
 
 | Step | Done when |
 | --- | --- |
-| Fitted to the business | `src/lib/site-info.ts` and `src/lib/sample-course/items.ts` hold the owner's details and courses |
+| Fitted to the business | `src/lib/site-info.ts`, `src/lib/sample-course/items.ts` and `cohorts.ts` hold the owner's details, courses and real dates |
 | Database, storage | `list_cloud_resources` shows both `ready`, and `.env` has `DATABASE_URL` and `COMWIT_STORAGE_PUBLIC_BASE_URL` |
 | Tables and sample | `pnpm seed:catalog` succeeds with 0 new courses (safe to rerun) |
 | Live | `list_envs` has `NEXT_PUBLIC_COURSE_MODE=live` and the last deployment is newer |
@@ -35,16 +35,16 @@ Run only the missing steps. Never print environment values.
    placeholder. If the platform is already live, change it in the admin instead of the
    sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
-   lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), a logo,
+   lines, for each cohort the first live date and time, the first and last recruiting day
+   and the number of seats, days off that fall on a live day, the refund policy, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), a logo,
    course pictures and instructor photos if they have any, and the admin login ID and
    password (step 9). Do not ask again for what was given. If the owner says to decide or
    leaves something open, keep the sample there and list it at the end. Keep working on
    what is already known.
 3. **Fit the platform to the business.** Change every place in the table below, then open
-   the home, the course list, one course with its curriculum, the classroom and the
-   enrolment sheet at 1440px and 390px. No sample name, course or placeholder may remain
-   where the owner gave a real one. While `course-setup` is still installed and the owner
-   asked for a look, shape the screens with that skill first and return here.
+   the home, the course list, one course with its timetable, `/schedule`, the enrolment
+   screen and 내 학기 at 1440px and 390px. Read every week date aloud against a calendar. No sample name, course or placeholder may remain
+   where the owner gave a real one.
 4. **Say what will happen.** A database and a public image storage will be created, the
    platform copied in, and the site switched to the real platform at the end. The setup
    message or a request to connect is the approval for the remaining steps, migration
@@ -55,9 +55,9 @@ Run only the missing steps. Never print environment values.
 6. **Create the tables.** Summarize `migrations/`, then run `pnpm drizzle-kit migrate`.
    If the database already holds other tables, stop and ask.
 7. **Copy the platform.** Run `pnpm seed:catalog`. It uploads the pictures and registers
-   the categories, instructors, courses with sections and lessons, bundles, banners and
-   notices. It never overwrites a course the owner edited, and leaves banners and
-   notices alone once any exist, so fitting the platform (step 3) comes before this step.
+   the categories, instructors, courses with their weeks, cohorts, student works, banners
+   and notices. It never overwrites a course the owner edited, adds no cohort to a course
+   that has one, and leaves works, banners and notices alone once any exist, so fitting the platform (step 3) comes before this step.
 8. **Settings.** Put these in the local `.env` and in `upsert_envs`:
    `NEXT_PUBLIC_COURSE_MODE=live`, `APP_URL` and `SITE_URL` (the deployed address in
    `upsert_envs`, see Deploy step 1 in `AGENTS.md`; the local one in `.env`, without
@@ -67,7 +67,7 @@ Run only the missing steps. Never print environment values.
    path with `pnpm admin:path` and register `NEXT_PUBLIC_ADMIN_BASE_PATH` too.
 9. **Admin account.** The owner chooses the login ID and password. Follow
    `src/services/admin/.ai.md`; never invent or show them.
-10. **Check, then publish.** Locally compare the home, one course with its curriculum and
+10. **Check, then publish.** Locally compare the home, one course with its timetable, 관리자 → 기수 and
     the admin course list with what you checked in step 3 (or the sample). Run
     `pnpm run validate` and `pnpm test`, commit, push, publish and open the live site.
 
@@ -79,16 +79,20 @@ certifications; leave out what is unknown and list it at the end.
 | What | Where |
 | --- | --- |
 | Name, one-line intro, contact, address, contact hours, business numbers | `src/lib/site-info.ts`. Header, footer, app name and tab titles follow it. |
-| Categories, instructors, courses, sections and lessons, prices, bundles, banners, notices | `src/lib/sample-course/items.ts`. Replace the sample courses; do not mix them with real ones. Empty `bundles` when nothing is sold as a set. A banner's `color` matches the edge of its picture. |
+| Categories, instructors, courses, weeks (`sections`: title, 과제, 준비물), prices, refund policy, works, banners, notices | `src/lib/sample-course/items.ts`. Replace the sample courses; do not mix them with real ones. The number of weeks is the number of `sections`. The first banner is the wall of the home, the next ones are large pictures further down. |
+| Cohorts: first live, recruiting days, seats, days off | `src/lib/sample-course/cohorts.ts`. Write real dates as text (`"2027-03-09T20:00+09:00"`, `"2027-02-01"`) instead of day counts. |
+| Student works on the wall | `works` in `items.ts` and `public/sample/`. 2:3 pictures, at least 15 so the wall is full and one can swap. Use only works whose makers agreed; with none, keep the samples and say they are samples. |
 | Lesson videos | `video` of each lesson: an unlisted YouTube address or a video file address. Without one the lesson shows its text only. |
-| Page titles and words such as 강의 | `courseText` in `src/lib/ui-text.ts` |
-| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--brand`, `--brand-strong`), `theme_color` in `src/app/manifest.ts`. Keep text contrast at 4.5:1 or more. |
-| Pictures | `public/sample/`. Use the owner's pictures and set the size of any that is not 16:9 in `pictureSizes`. Without pictures, keep the sample ones that still fit and give the owner the list of what to replace. |
-| Favicon, share image, sitemap, search listing | The `seo-optimize` skill |
+| Page titles and words such as 과정 | `courseText` in `src/lib/ui-text.ts` |
+| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--wall`, `--ink`, one accent in `--point`), `theme_color` in `src/app/manifest.ts`. Keep text contrast at 4.5:1 or more. |
+| Pictures | `public/sample/`. Use the owner's pictures and set the size of any that is not 3:2 in `pictureSizes`. Instructors are 4:5, the wall is 16:9 with a 3:4 one for phones. Without pictures, keep the sample ones that still fit and give the owner the list of what to replace. |
+| Favicon and app icons | `pnpm brand:icons <square picture>` |
+| Share image | `docs/brand/og.html`, captured at 1200×630 into `src/app/opengraph-image.png` |
+| Sitemap, search listing | The `seo-optimize` skill |
 
 Tests and stories read the sample, so they follow these changes. If one fails after the
-change, the sample broke a rule (a banner or bundle pointing to a missing course, a
-missing picture, a course without lessons); fix the sample, not the test.
+change, the sample broke a rule (a banner, work or cohort pointing to a missing course, a
+missing picture, a course without lessons, no cohort open today); fix the sample, not the test.
 
 ## If something fails
 
@@ -103,16 +107,20 @@ missing picture, a course without lessons); fix the sample, not the test.
 
 - What still uses the sample: pictures, texts and details the owner did not give.
 - The live platform looks like the one just checked. Give the full admin address and say
-  where things are: 강의 → 수정 for the description, price, sections, lessons and video
-  addresses; 강의 → 강사 for instructor profiles; 디지털 상품 for bundles and files; 배너
-  for the home banners and their text; 공지 for notices.
+  where things are: 과정 → 수정 for the description, price, refund policy, weeks with 과제 and
+  준비물, and replay videos; 기수 for dates, seats, days off, the live address and the
+  waiting list; 과정 → 강사 for instructor profiles; 학생 작업 for the wall; 배너 for the
+  wall photo; 공지 for notices.
+- Put the live address (Zoom, Google Meet) into each cohort before its first live. Only
+  enrolled people see it. Nobody is messaged automatically: after 자리 주기, contact the
+  person yourself within 48 hours.
 - Lessons without a video address show text only. Each lesson takes an unlisted YouTube
   address or a video file address; videos are never uploaded to project storage.
 - Whatever is still a sample (courses, prices, instructors, operator details) must be
   replaced before selling. Enrolments made on the sample stayed in visitors' browsers
   and are not carried over.
 - Paid enrolment opens only after payment is set up. Free courses work at once. When
-  asked, continue with "Payment continuation" in `AGENTS.md`.
+  asked, continue with `TOSS_*` and `PAYMENT_MODE` in `README.md`.
 
 ## Do not
 

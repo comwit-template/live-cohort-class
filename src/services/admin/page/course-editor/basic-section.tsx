@@ -25,7 +25,7 @@ export function BasicSection(props: {
   return (
     <AdminSection title="기본 정보">
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField label="강의명" required>
+        <TextField label="과정 이름" required>
           <Input
             value={d.title}
             maxLength={120}
@@ -33,7 +33,7 @@ export function BasicSection(props: {
             required
           />
         </TextField>
-        <TextField label="강의 주소" helperText="영문 소문자, 숫자, 하이픈" required>
+        <TextField label="과정 주소" helperText="영문 소문자, 숫자, 하이픈" required>
           <Input
             value={d.slug}
             maxLength={120}

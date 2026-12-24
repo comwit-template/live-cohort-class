@@ -37,6 +37,9 @@ export const adminStudents = {
       userEmail: student.email,
       userName: student.name,
       orderId: null,
+      cohortId: input.cohortId,
+      cohortName:
+        course.cohorts.find((cohort) => cohort.id === input.cohortId)?.name ?? null,
       source: "manual",
       sourceLabel: statusLabel("manual"),
       status: "active",

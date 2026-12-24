@@ -34,7 +34,7 @@ export function CategoryDialog(props: {
         <DialogHeader>
           <DialogTitle>카테고리 관리</DialogTitle>
           <DialogDescription className="sr-only">
-            강의를 분류할 카테고리를 등록하거나 수정하세요.
+            과정을 분류할 카테고리를 등록하거나 수정하세요.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-2 text-body-sm">

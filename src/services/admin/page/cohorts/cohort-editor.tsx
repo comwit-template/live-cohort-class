@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { TextField } from "@/lib/components/ui/text-field";
+import { TimePicker } from "@/lib/components/ui/time-picker";
 import { Switch } from "@/lib/components/ui/switch";
 import { Alert } from "@/lib/components/ui/alert";
 import {
@@ -98,14 +99,29 @@ export function CohortEditor(props: {
               />
             </TextField>
             <TextField
-              label="첫 라이브"
+              label="첫 라이브 날"
               helperText="다음 주부터 같은 요일, 같은 시각"
               required
             >
               <Input
-                type="datetime-local"
-                value={d.startsAt}
-                onChange={(e) => props.onChange({ startsAt: e.target.value })}
+                type="date"
+                value={d.startsAt.slice(0, 10)}
+                onChange={(e) =>
+                  props.onChange({
+                    startsAt: e.target.value
+                      ? `${e.target.value}T${d.startsAt.slice(11, 16) || "20:00"}`
+                      : "",
+                  })
+                }
+              />
+            </TextField>
+            <TextField label="시작 시각" required>
+              <TimePicker
+                value={d.startsAt.slice(11, 16)}
+                disabled={!d.startsAt}
+                onChange={(time) =>
+                  props.onChange({ startsAt: `${d.startsAt.slice(0, 10)}T${time}` })
+                }
               />
             </TextField>
             <TextField label="정원" required>

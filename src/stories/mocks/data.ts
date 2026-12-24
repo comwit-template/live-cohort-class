@@ -1,4 +1,5 @@
 import type {
+  AdminCohortView,
   BannerView,
   CategoryView,
   CertificateView,
@@ -17,8 +18,11 @@ import type {
   QuestionView,
   RefundRequestView,
   ReviewView,
+  SemesterView,
   SettingsView,
   StudentView,
+  WaitView,
+  WorkView,
 } from "@/lib/course";
 import type { User } from "@/services/app/api/user";
 import {
@@ -66,6 +70,10 @@ export type MockData = {
   questions: QuestionView[];
   notices: NoticeView[];
   banners: BannerView[];
+  cohorts: AdminCohortView[];
+  waits: WaitView[];
+  semesters: SemesterView[];
+  works: WorkView[];
   settings: SettingsView;
   dashboard: DashboardView;
   appUser: User | null;
@@ -106,6 +114,10 @@ export function createMockData(): MockData {
     questions: [question],
     notices: [notice],
     banners: [banner],
+    cohorts: [],
+    waits: [],
+    semesters: [],
+    works: [],
     settings,
     dashboard,
     appUser: user,

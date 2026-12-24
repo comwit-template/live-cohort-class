@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import CourseEditorPage from "@/services/admin/page/course-editor";
 import { adminRoutes } from "@/lib/admin-routes";
 import { adminPageDecorators, adminPageParameters } from "./preview";
-import { course } from "../fixtures";
+import { course, sampleStore } from "../fixtures";
 import { courseRows } from "./fixtures";
 
 const meta = {
@@ -22,6 +22,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "수정" };
+export const Sample: Story = {
+  name: "기수제 과정",
+  args: { courseId: sampleStore.courses[0].id },
+  parameters: { apiMock: { data: sampleStore } },
+};
 export const Create: Story = {
   name: "새 강의",
   args: { courseId: null },

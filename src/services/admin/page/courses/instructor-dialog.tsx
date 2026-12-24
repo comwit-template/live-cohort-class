@@ -42,7 +42,7 @@ export function InstructorDialog(props: {
         <DialogHeader>
           <DialogTitle>강사 관리</DialogTitle>
           <DialogDescription className="sr-only">
-            강의에 연결할 강사를 등록하거나 수정하세요.
+            과정에 연결할 강사를 등록하거나 수정하세요.
           </DialogDescription>
         </DialogHeader>
         {props.instructors.length ? (
@@ -65,7 +65,7 @@ export function InstructorDialog(props: {
                   <p className="truncate text-caption text-muted-foreground">
                     {i.title || "—"}
                     {typeof i.courseCount === "number"
-                      ? ` · 강의 ${i.courseCount}개`
+                      ? ` · 과정 ${i.courseCount}개`
                       : ""}
                   </p>
                 </div>
