@@ -11,7 +11,7 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 // 토스 successUrl/failUrl 핸들러가 `?payment=success|review|failed&order=<id>` 로 보낸다(server/course/handlers.ts).
 // 읽는 상태: useSearchParams(Suspense 필수) + useOrders detail(.load(order)) — order 가 있을 때만.
 const MESSAGES = {
-  success: "결제가 완료됐습니다. 바로 수강할 수 있습니다.",
+  success: "결제가 끝났어요. 내 학기에 시간표가 열렸어요.",
   review: "결제 확인 중입니다. 잠시 뒤 결제 내역에서 상태를 확인해주세요.",
   failed: "결제가 완료되지 않았습니다. 다시 시도해주세요.",
 } as const;
@@ -61,8 +61,8 @@ function ResultBody() {
             </p>
             <p className="mt-3 flex gap-3 text-body-sm">
               {order.enrollmentId && order.courseId ? (
-                <Link href={`/learn/${order.courseId}`} className="underline">
-                  {siteText.pages["learn"]}
+                <Link href="/account/courses" className="sem-btn">
+                  {siteText.pages["my-courses"]}
                 </Link>
               ) : null}
               {order.purchaseId ? (
