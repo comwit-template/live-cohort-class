@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@comwit/ui/icons";
 import { Button } from "@/lib/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/lib/components/ui/dialog";
 import type { WorkView } from "@/lib/course";
+import { ChoiceRow } from "@/services/app/_components/choice-row";
 import { Photo } from "@/services/app/_components/photo";
 
 export function WorkWall({ works }: { works: WorkView[] }) {
@@ -20,7 +21,7 @@ export function WorkWall({ works }: { works: WorkView[] }) {
     );
   return (
     <>
-      <div role="group" aria-label="과정" className="sem-choice mt-6">
+      <ChoiceRow label="과정" selected={course} className="mt-6">
         {[null, ...names].map((name) => (
           <Button
             key={name ?? "all"}
@@ -32,7 +33,7 @@ export function WorkWall({ works }: { works: WorkView[] }) {
             {name ?? "전체"}
           </Button>
         ))}
-      </div>
+      </ChoiceRow>
       <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-4 md:gap-x-7 md:gap-y-14">
         {shown.map((item, index) => (
           <li key={item.id}>

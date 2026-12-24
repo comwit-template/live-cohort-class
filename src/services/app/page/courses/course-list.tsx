@@ -5,6 +5,7 @@ import { courseText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
+import { ChoiceRow } from "@/services/app/_components/choice-row";
 import { CourseCard } from "@/services/app/_components/course-card";
 
 // 읽는 상태: useCatalog list(.suspend — 필터·페이지는 모델의 filter/page), categories(.suspend).
@@ -22,7 +23,7 @@ export function CourseList() {
   const list = catalog.list;
   return (
     <>
-      <div role="group" aria-label="분야" className="sem-choice mt-6">
+      <ChoiceRow label="분야" selected={catalog.filter.category} className="mt-6">
         {[
           { id: "", slug: "", name: courseText.all },
           ...catalog.categories.data,
@@ -39,7 +40,7 @@ export function CourseList() {
             {category.name}
           </Button>
         ))}
-      </div>
+      </ChoiceRow>
       {list.isError ? (
         <p className="mt-10 text-body text-destructive">{list.error}</p>
       ) : list.data.items.length === 0 ? (
