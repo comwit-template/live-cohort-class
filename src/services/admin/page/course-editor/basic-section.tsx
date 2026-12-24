@@ -116,6 +116,46 @@ export function BasicSection(props: {
           </Select>
         </TextField>
       </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TextField
+          label="운영 방식"
+          helperText={
+            d.format === "cohort"
+              ? "기수를 골라 신청합니다. 기수는 「기수」 메뉴에서 만듭니다."
+              : "정원과 기간 없이 언제든 신청합니다."
+          }
+        >
+          <Select
+            value={d.format}
+            onValueChange={(value) =>
+              props.onChange({ format: value as CourseInput["format"] })
+            }
+          >
+            <SelectTrigger className="w-full" aria-label="운영 방식">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cohort">기수제 라이브</SelectItem>
+              <SelectItem value="always">상시 수강</SelectItem>
+            </SelectContent>
+          </Select>
+        </TextField>
+        {d.format === "cohort" ? (
+          <TextField label="라이브 길이 (분)" required>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={10}
+              max={600}
+              value={d.liveMinutes}
+              onChange={(e) =>
+                props.onChange({ liveMinutes: Number(e.target.value) || 0 })
+              }
+              required
+            />
+          </TextField>
+        ) : null}
+      </div>
       <TextField label="한 줄 요약" helperText="목록과 카드에 표시됩니다. 300자 이내">
         <Textarea
           value={d.summary}

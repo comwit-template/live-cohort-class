@@ -3,12 +3,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { bannerSchema, courseSchema } from "@/lib/course";
 import {
   sampleCatalog,
+  sampleCohorts,
   sampleCheckout,
   sampleCommunity,
   sampleData,
   sampleEnrollments,
   sampleOrders,
   samplePurchases,
+  sampleSemester,
 } from "@/lib/sample-course";
 import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { samplePhotos } from "../scripts/seed/catalog";
@@ -30,7 +32,7 @@ function browser(blocked = false) {
 beforeEach(() => browser());
 afterEach(() => vi.unstubAllGlobals());
 
-const { courses, categories, instructors, products, banners } = sampleData;
+const { courses, categories, instructors, products, banners, works } = sampleData;
 const page = { page: 1, limit: 50 };
 const everything = { search: "", category: "", level: "", sort: "latest" } as const;
 
@@ -42,8 +44,11 @@ it("links every course, bundle and banner to something that exists", () => {
   }
   for (const product of products)
     expect(product.courses).toHaveLength(product.courseCount);
-  const links = ["/courses", ...courses.map((c) => "/courses/" + c.id)];
+  const links = ["/courses", "/schedule", ...courses.map((c) => "/courses/" + c.id)];
   for (const banner of banners) expect(links).toContain(banner.linkUrl);
+  for (const work of works) expect(courses.map((c) => c.id)).toContain(work.courseId);
+  for (const cohort of sampleCohorts())
+    expect(courses.map((c) => c.id)).toContain(cohort.courseId);
   expect(new Set(courses.map((c) => c.slug)).size).toBe(courses.length);
 });
 
@@ -63,6 +68,8 @@ it("has every picture file and stays inside the limits of the admin forms", () =
         instructorId: null,
         sections: course.sections.map((section) => ({
           title: section.title,
+          assignment: section.assignment,
+          supplies: section.supplies,
           lessons: section.lessons.map(({ id: _id, ...lesson }) => lesson),
         })),
       }).error,
@@ -103,6 +110,7 @@ it.skipIf(!products.length)("opens every course of a bundle", async () => {
   await sampleCheckout.prepare({
     itemType: "product",
     itemId: bundle.id,
+    cohortId: null,
     couponCode: null,
     requestKey: "sample-request",
     contact: null,
@@ -122,8 +130,15 @@ it.each([
   "enrols without payment, keeps progress and issues a certificate when storage is %s",
   async (_name, blocked) => {
     browser(blocked);
-    const [course] = courses;
-    const input = { itemType: "course", itemId: course.id } as const;
+    // 지금 모집 중인 기수가 있는 과정으로 신청한다.
+    const listed = (await sampleCatalog.findAll(everything, page)).items;
+    const course = listed.find((item) => item.cohorts.some((c) => c.canEnroll))!;
+    const cohort = course.cohorts.find((c) => c.canEnroll)!;
+    const input = {
+      itemType: "course",
+      itemId: course.id,
+      cohortId: cohort.id,
+    } as const;
     const prepared = await sampleCheckout.prepare({
       ...input,
       couponCode: null,
@@ -133,10 +148,13 @@ it.each([
     // 결제창을 여는 길이 없어야 한다.
     expect(prepared).toMatchObject({
       free: true,
-      continueUrl: "/learn/" + course.id,
+      continueUrl: "/account/courses",
     });
     expect((await sampleOrders.findAll(page)).items).toMatchObject([
-      { itemTitle: course.title, paymentLabel: "결제 없음" },
+      { itemTitle: `${course.title} ${cohort.name}`, paymentLabel: "결제 없음" },
+    ]);
+    expect(await sampleSemester.findAll()).toMatchObject([
+      { cohort: { id: cohort.id, startsAt: cohort.startsAt }, liveUrl: "" },
     ]);
     expect(
       (await sampleCheckout.quote({ ...input, couponCode: null }))
@@ -172,6 +190,32 @@ it.each([
     expect((await sampleCatalog.find(course.id))!.ratingLabel).toBe("4.0");
   },
 );
+
+it("keeps closed cohorts shut and takes a waiting request in the browser only", async () => {
+  const listed = (await sampleCatalog.findAll(everything, page)).items;
+  const cohort = listed.flatMap((course) => course.cohorts).find((c) => c.canWait)!;
+  const input = { itemType: "course", itemId: cohort.courseId, cohortId: cohort.id } as const;
+  expect(
+    (await sampleCheckout.quote({ ...input, couponCode: null })).blocked,
+  ).toContain("대기 신청");
+  await expect(
+    sampleCheckout.prepare({
+      ...input,
+      couponCode: null,
+      requestKey: "sample-request",
+      contact: null,
+    }),
+  ).rejects.toThrow("모집이 끝났어요");
+  const contact = { name: "견본", email: "a@example.com", phone: "", consent: true } as const;
+  const id = await sampleSemester.join({ cohortId: cohort.id, ...contact });
+  expect(await sampleSemester.waits()).toMatchObject([{ id, cohortId: cohort.id }]);
+  await sampleSemester.leave(id);
+  expect(await sampleSemester.waits()).toEqual([]);
+  const open = listed.flatMap((course) => course.cohorts).find((c) => c.canEnroll)!;
+  await expect(
+    sampleSemester.join({ cohortId: open.id, ...contact }),
+  ).rejects.toThrow("대기 신청을 받지 않아요");
+});
 
 it("shows the same setup message in the admin guide, README and AGENTS", () => {
   for (const file of ["README.md", "AGENTS.md"]) {

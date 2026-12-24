@@ -15,6 +15,13 @@
       "when": 1798085938528,
       "tag": "0001_banner_text",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798105183447,
+      "tag": "0002_cohorts",
+      "breakpoints": true
     }
   ]
 }

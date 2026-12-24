@@ -5,8 +5,8 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 /** 강의실 라우트의 Suspense fallback·첫 로딩 뼈대. 플레이어 화면과 같은 폭(영상 + 레슨 목록). 순수 UI. */
 export function LearnSkeleton() {
   return (
-    <main aria-busy="true" className="mx-auto w-full max-w-6xl px-6 py-8">
-      <div className="grid gap-8 md:grid-cols-[1fr_18rem]">
+    <main aria-busy="true" className="sem-wrap pt-8 pb-28 md:pt-14">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
           <Skeleton className="aspect-video w-full" />
           <Skeleton className="mt-4 h-8 w-2/3" />

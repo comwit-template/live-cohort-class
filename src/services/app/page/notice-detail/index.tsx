@@ -19,28 +19,25 @@ export default function NoticeDetail({ noticeId }: { noticeId: string }) {
   const query = content.notice;
   const notice = query.data;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["notice-detail"]}
-      </p>
+    <main className="sem-wrap pt-12 pb-32 md:pt-24">
       {query.isError ? (
         <p className="mt-8 text-body text-destructive">{query.error}</p>
       ) : !notice ? (
         <p className="mt-8 text-body text-muted-foreground">{courseText.empty}</p>
       ) : (
         <>
-          <h1 className="mt-2 text-display-sm text-balance">{notice.title}</h1>
+          <h1 className="sem-h2 max-w-3xl text-balance">{notice.title}</h1>
           <p className="mt-1 text-body-sm text-muted-foreground">
-            {notice.publishedLabel ?? notice.createdLabel}
+            {notice.publishedLabel || notice.createdLabel}
           </p>
           <MarkdownViewer
             value={notice.content}
-            className={cn("mt-6", sectionMarkdown)}
+            className={cn("mt-8 max-w-[38em] text-[17px] leading-[1.75]", sectionMarkdown)}
           />
         </>
       )}
       <p className="mt-8 text-body-sm">
-        <Link href="/notices" className="underline">
+        <Link href="/notices" className="sem-link">
           {siteText.pages["notices"]}
         </Link>
       </p>

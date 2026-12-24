@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm";
 import { config } from "@/server/config";
 import { getDb } from "@/server/db";
+import { findPublicByCourses, type CohortRow } from "./cohorts";
 import {
   categories,
   courses,
@@ -46,6 +47,8 @@ import type { PageRequest } from "./types";
 export type CourseRow = typeof courses.$inferSelect & {
   category: typeof categories.$inferSelect | null;
   instructor: typeof instructors.$inferSelect | null;
+  /** 공개한 기수. 시작이 이른 것부터. */
+  cohorts: CohortRow[];
 };
 export type CurriculumRow = typeof sections.$inferSelect & {
   lessons: (typeof lessons.$inferSelect)[];
@@ -56,13 +59,19 @@ const courseSelect = {
   category: categories,
   instructor: instructors,
 } as const;
-function withRelations(
+async function withRelations(
+  db: Executor,
   rows: { course: typeof courses.$inferSelect; category: typeof categories.$inferSelect | null; instructor: typeof instructors.$inferSelect | null }[],
-): CourseRow[] {
+): Promise<CourseRow[]> {
+  const cohorts = await findPublicByCourses(
+    db,
+    rows.filter((r) => r.course.format === "cohort").map((r) => r.course),
+  );
   return rows.map((r) => ({
     ...r.course,
     category: r.category,
     instructor: r.instructor,
+    cohorts: cohorts.filter((cohort) => cohort.courseId === r.course.id),
   }));
 }
 
@@ -94,7 +103,7 @@ export async function findAll(filter: ListFilter, pageable: PageRequest) {
     .select({ value: count() })
     .from(courses)
     .where(where);
-  return paginate(withRelations(rows), total.value, pageable);
+  return paginate(await withRelations(db, rows), total.value, pageable);
 }
 
 /** 공개 목록: 카테고리·검색·정렬 */
@@ -141,7 +150,7 @@ export async function findPublic(filter: CourseFilter, pageable: PageRequest) {
     .from(courses)
     .leftJoin(categories, eq(categories.id, courses.categoryId))
     .where(where);
-  return paginate(withRelations(rows), total.value, pageable);
+  return paginate(await withRelations(db, rows), total.value, pageable);
 }
 
 export async function findById(id: string, publicOnly = false) {
@@ -159,7 +168,7 @@ export async function findById(id: string, publicOnly = false) {
       ),
     );
   ensure(row, "강의를 찾을 수 없습니다.", "NOT_FOUND");
-  const [course] = withRelations([row]);
+  const [course] = await withRelations(db, [row]);
   return { ...course, sections: await findCurriculum(db, id) };
 }
 
@@ -255,6 +264,7 @@ export async function save(input: CourseInput, actorId: string) {
       ensure(instructor, "유효한 강사를 선택해주세요.");
     }
     await ensureUploadedImage(tx, input.thumbnail, "courses");
+    await ensureUploadedImage(tx, input.scene, "courses");
     const [duplicate] = await tx
       .select({ id: courses.id })
       .from(courses)
@@ -270,11 +280,16 @@ export async function save(input: CourseInput, actorId: string) {
       summary: input.summary,
       description: input.description,
       thumbnail: input.thumbnail ? JSON.stringify(input.thumbnail) : null,
+      scene: input.scene ? JSON.stringify(input.scene) : null,
+      format: input.format,
+      liveMinutes: input.liveMinutes,
+      refundPolicy: input.refundPolicy,
       level: input.level,
       price: input.price,
       discountPrice: input.discountPrice,
       discountEndsAt: toDate(input.discountEndsAt),
       status: input.status,
+      weekCount: input.sections.length,
       lessonCount: allLessons.length,
       totalDurationSeconds: allLessons.reduce(
         (sum, l) => sum + l.durationSeconds,
@@ -313,6 +328,8 @@ export async function save(input: CourseInput, actorId: string) {
       const sectionData = {
         courseId: id,
         title: section.title,
+        assignment: section.assignment,
+        supplies: section.supplies,
         position: sectionIndex,
         ...updated(),
       };
@@ -440,6 +457,25 @@ export async function findInstructors() {
     .where(isNull(instructors.deletedAt))
     .groupBy(instructors.id)
     .orderBy(asc(instructors.name));
+  return rows.map((r) => ({ ...r.instructor, courseCount: r.courseCount }));
+}
+/** 공개한 강의를 맡은 강사. 먼저 등록한 순서대로. */
+export async function findPublicInstructors() {
+  const db = await getDb();
+  const rows = await db
+    .select({ instructor: instructors, courseCount: count(courses.id) })
+    .from(instructors)
+    .innerJoin(
+      courses,
+      and(
+        eq(courses.instructorId, instructors.id),
+        eq(courses.status, "published"),
+        isNull(courses.deletedAt),
+      ),
+    )
+    .where(isNull(instructors.deletedAt))
+    .groupBy(instructors.id)
+    .orderBy(asc(instructors.createdAt), asc(instructors.id));
   return rows.map((r) => ({ ...r.instructor, courseCount: r.courseCount }));
 }
 export async function saveInstructor(input: InstructorInput, actorId: string) {

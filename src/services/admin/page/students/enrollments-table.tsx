@@ -47,6 +47,7 @@ export function EnrollmentsTable(props: {
       cell: ({ row }) => (
         <p className="max-w-64 truncate" title={row.original.courseTitle}>
           {row.original.courseTitle}
+          {row.original.cohortName ? ` ${row.original.cohortName}` : ""}
         </p>
       ),
     },

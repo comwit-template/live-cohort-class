@@ -7,6 +7,7 @@ export * from "./plugin/auth/app-schema";
 export * from "./plugin/auth/admin-schema";
 export * from "./tables/catalog-schema";
 export * from "./tables/products-schema";
+export * from "./tables/cohorts-schema";
 export * from "./tables/enrollments-schema";
 export * from "./tables/coupons-schema";
 export * from "./tables/commerce-schema";

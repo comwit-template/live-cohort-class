@@ -1,4 +1,5 @@
 import type { ImageAsset } from "@/lib/image";
+import type { CohortStage, RecruitState } from "./cohort";
 
 export type CategoryView = { id: string; name: string; slug: string };
 export type InstructorView = {
@@ -33,9 +34,100 @@ export type SectionView = {
   id: string;
   title: string;
   position: number;
+  /** 기수제 시간표에 나오는 과제와 준비물 */
+  assignment: string;
+  supplies: string;
   durationSeconds: number;
   durationLabel: string;
   lessons: LessonView[];
+};
+/** 화면에 나가는 기수. 접속 주소는 넣지 않는다(SemesterView 에만 있다). */
+export type CohortView = {
+  id: string;
+  courseId: string;
+  /** 4기 */
+  name: string;
+  /** 첫 라이브 시각(ISO) */
+  startsAt: string;
+  endsAt: string;
+  /** 주차별 라이브 시각(ISO) */
+  dates: string[];
+  skipDates: string[];
+  liveMinutes: number;
+  /** 모집 첫날과 마지막 날(한국 날짜) */
+  enrollFrom: string;
+  enrollUntil: string;
+  capacity: number;
+  remaining: number;
+  recruit: RecruitState;
+  recruitLabel: string;
+  stage: CohortStage;
+  canEnroll: boolean;
+  canWait: boolean;
+  /** 이번 주(시작 전 0, 끝난 뒤 주 수 + 1) */
+  currentWeek: number;
+};
+export type AdminCohortView = CohortView & {
+  courseTitle: string;
+  liveUrl: string;
+  visible: boolean;
+  /** 자리를 쓰는 수(수강 중 + 결제 중 + 내준 자리) */
+  taken: number;
+  enrolled: number;
+  waiting: number;
+  offered: number;
+};
+export type WaitView = {
+  id: string;
+  cohortId: string;
+  cohortName: string;
+  courseId: string;
+  courseTitle: string;
+  userId: string;
+  name: string;
+  email: string;
+  phone: string;
+  status: "waiting" | "offered" | "enrolled" | "cancelled";
+  statusLabel: string;
+  /** 내 앞에 있는 사람까지 센 순서. 기다리는 중일 때만 있다. */
+  order: number | null;
+  queuedLabel: string;
+  /** 내준 자리가 닫히는 시각 */
+  offerExpiresLabel: string | null;
+  startsAt: string;
+};
+export type SemesterWeek = {
+  number: number;
+  title: string;
+  assignment: string;
+  supplies: string;
+  startsAt: string;
+  /** 다시 보기와 자료가 있는 레슨 */
+  lessonId: string | null;
+  completed: boolean;
+};
+/** 내 학기. 신청한 기수의 시간표에 접속 주소와 진도를 더한 것. */
+export type SemesterView = {
+  enrollmentId: string;
+  course: {
+    id: string;
+    title: string;
+    thumbnail: ImageAsset | null;
+    instructorName: string | null;
+  };
+  cohort: CohortView;
+  liveUrl: string;
+  weeks: SemesterWeek[];
+};
+export type WorkView = {
+  id: string;
+  title: string;
+  image: ImageAsset;
+  caption: string;
+  courseId: string | null;
+  courseTitle: string | null;
+  position: number;
+  visible: boolean;
 };
 export type CourseSummary = {
   id: string;
@@ -63,6 +155,11 @@ export type CourseSummary = {
   /** 할인 종료 시각(ISO). 할인가가 없으면 null. 편집 폼용 원값. */
   discountEndsAt: string | null;
   isFree: boolean;
+  format: "always" | "cohort";
+  liveMinutes: number;
+  weekCount: number;
+  /** 공개한 기수. 시작이 이른 것부터. */
+  cohorts: CohortView[];
   lessonCount: number;
   totalDurationSeconds: number;
   totalDurationLabel: string;
@@ -75,6 +172,8 @@ export type CourseSummary = {
 };
 export type CourseView = CourseSummary & {
   description: string;
+  scene: ImageAsset | null;
+  refundPolicy: string;
   instructor: InstructorView | null;
   sections: SectionView[];
   /** 로그인 사용자가 수강 중이면 채워진다 */
@@ -90,6 +189,8 @@ export type EnrollmentView = {
   userEmail: string;
   userName: string;
   orderId: string | null;
+  cohortId: string | null;
+  cohortName: string | null;
   source: "order" | "free" | "manual";
   sourceLabel: string;
   status: "active" | "revoked" | "expired";
@@ -246,6 +347,11 @@ export type QuoteView = {
   itemType: "course" | "product";
   itemId: string;
   itemTitle: string;
+  /** 고른 기수. 기수제가 아니거나 아직 고르지 않았으면 null */
+  cohort: CohortView | null;
+  /** 지금 신청할 수 없는 까닭. 신청할 수 있으면 null */
+  blocked: string | null;
+  refundPolicy: string;
   /** 무료 신청: 결제 없이 연락처(contact)를 받아 바로 개설한다 */
   requiresContact: boolean;
   listPrice: number;
@@ -332,6 +438,8 @@ export type BannerView = {
   id: string;
   title: string;
   image: ImageAsset;
+  /** 휴대폰에서 쓰는 세로 사진 */
+  mobileImage: ImageAsset | null;
   linkUrl: string;
   /** 사진 위 문구. 비우면 사진만 나온다. */
   headline: string;
@@ -389,7 +497,7 @@ export type UploadTicket = {
   expiresAt: string;
   publicUrl: string | null;
 };
-export type UploadFolder = "courses" | "products" | "instructors" | "banners" | "content";
+export type UploadFolder = "courses" | "products" | "instructors" | "banners" | "content" | "works";
 export type PaymentRowView = PaymentView & {
   customerEmail: string;
   itemTitle: string;

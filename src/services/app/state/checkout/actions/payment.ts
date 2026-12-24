@@ -48,6 +48,7 @@ export const paymentActions = action<CheckoutActions>(({ state }) => {
     async prepare(input: {
       itemType: ItemType;
       itemId: string;
+      cohortId: string | null;
       contact: LeadContact | null;
     }): Promise<CheckoutView | null> {
       let prepared: CheckoutView | null = null;
@@ -59,6 +60,7 @@ export const paymentActions = action<CheckoutActions>(({ state }) => {
         prepared = await api.prepare({
           itemType: input.itemType,
           itemId: input.itemId,
+          cohortId: input.cohortId,
           couponCode: this.model.couponCode,
           requestKey: newRequestKey(),
           contact: input.contact,

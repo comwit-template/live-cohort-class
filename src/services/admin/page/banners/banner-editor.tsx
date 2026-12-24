@@ -44,8 +44,8 @@ export function BannerEditor(props: {
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{d.id ? "배너 수정" : "배너 등록"}</DialogTitle>
-          <DialogDescription className="sr-only">
-            배너 이미지와 링크, 노출 기간을 설정하세요.
+          <DialogDescription>
+            순서가 가장 빠른 배너는 첫 화면의 벽, 다음 배너는 홈 가운데의 큰 사진입니다.
           </DialogDescription>
         </DialogHeader>
         <form

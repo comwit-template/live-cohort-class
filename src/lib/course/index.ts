@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { kstDay, kstTime } from "./cohort";
 
 export const entityId = z.string().uuid();
 export const requestKey = z
@@ -48,6 +49,8 @@ export const lessonSchema = z.object({
 export const sectionSchema = z.object({
   id: entityId.optional(),
   title: z.string().trim().min(1).max(120),
+  assignment: z.string().trim().max(300).default(""),
+  supplies: z.string().trim().max(300).default(""),
   lessons: z.array(lessonSchema).max(200).default([]),
 });
 export const courseSchema = z
@@ -60,6 +63,10 @@ export const courseSchema = z
     summary: z.string().trim().max(300).default(""),
     description: html,
     thumbnail: imageSchema.nullable().default(null),
+    scene: imageSchema.nullable().default(null),
+    format: z.enum(["always", "cohort"]).default("always"),
+    liveMinutes: z.number().int().min(10).max(600).default(120),
+    refundPolicy: z.string().trim().max(2000).default(""),
     level: z.enum(["beginner", "intermediate", "advanced"]).default("beginner"),
     price: money,
     discountPrice: money.nullable().default(null),
@@ -171,9 +178,79 @@ export const instructorSchema = z.object({
   image: imageSchema.nullable().default(null),
 });
 
+// ── 기수·대기 ────────────────────────────────────────────────────
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 확인해주세요.")
+  .refine((v) => !Number.isNaN(Date.parse(v)), "날짜를 확인해주세요.");
+export const cohortSchema = z
+  .object({
+    id: entityId.optional(),
+    courseId: entityId,
+    name: z.string().trim().min(1).max(40),
+    /** 시간대가 없으면 한국 시간으로 읽는다. */
+    startsAt: z
+      .string()
+      .trim()
+      .refine((v) => !Number.isNaN(Date.parse(v)), "첫 라이브 시각을 확인해주세요."),
+    skipDates: z.array(day).max(20).default([]),
+    enrollFrom: day,
+    enrollUntil: day,
+    capacity: z.number().int().min(1).max(1000),
+    liveUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .regex(/^https:\/\//, "https 로 시작하는 주소를 넣어주세요.")
+      .or(z.literal(""))
+      .default(""),
+    visible: z.boolean().default(true),
+  })
+  .superRefine((value, ctx) => {
+    if (value.enrollFrom > value.enrollUntil)
+      ctx.addIssue({
+        code: "custom",
+        path: ["enrollUntil"],
+        message: "모집 마지막 날이 첫날보다 빠릅니다.",
+      });
+    if (value.enrollUntil > kstDay(kstTime(value.startsAt)))
+      ctx.addIssue({
+        code: "custom",
+        path: ["enrollUntil"],
+        message: "모집은 첫 라이브 날까지 끝나야 합니다.",
+      });
+  });
+export const waitSchema = z.object({
+  cohortId: entityId,
+  name: z.string().trim().min(1, "이름을 적어주세요.").max(60),
+  email: z.string().trim().email("이메일을 확인해주세요."),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[0-9+ -]{8,20}$/, "연락처 형식을 확인해주세요.")
+    .or(z.literal(""))
+    .default(""),
+  consent: z.literal(true, "개인정보 수집에 동의해주세요."),
+});
+export const offerSchema = z.object({
+  waitId: entityId,
+  hours: z.number().int().min(1).max(168).default(48),
+});
+export const workSchema = z.object({
+  id: entityId.optional(),
+  title: z.string().trim().min(1).max(80),
+  courseId: entityId.nullable().default(null),
+  image: imageSchema,
+  caption: z.string().trim().max(80).default(""),
+  position: z.number().int().min(0).max(1000).default(0),
+  visible: z.boolean().default(true),
+});
+
 // ── 수강 ─────────────────────────────────────────────────────────
 export const grantSchema = z.object({
   courseId: entityId,
+  /** 기수제 과정이면 꼭 고른다. 운영자가 주는 자리는 정원과 모집 기간을 따지지 않는다. */
+  cohortId: entityId.nullable().default(null),
   email: z.string().trim().email(),
   expiresAt: dateInput,
 });
@@ -242,6 +319,7 @@ export const itemTypeSchema = z.enum(["course", "product"]);
 export const quoteSchema = z.object({
   itemType: itemTypeSchema,
   itemId: entityId,
+  cohortId: entityId.nullable().default(null),
   couponCode: couponCode.nullable().default(null),
 });
 /** 무료(총액 0) 신청은 `contact` 가 필수다. 유료 결제는 null. */
@@ -316,6 +394,7 @@ export const bannerSchema = z.object({
   id: entityId.optional(),
   title: z.string().trim().min(1).max(80),
   image: imageSchema,
+  mobileImage: imageSchema.nullable().default(null),
   linkUrl: z.string().trim().max(500).default(""),
   headline: z.string().trim().max(60).default(""),
   text: z.string().trim().max(120).default(""),
@@ -369,6 +448,10 @@ export type RevokePurchaseInput = z.infer<typeof revokePurchaseSchema>;
 export type LeadContact = z.infer<typeof leadContactSchema>;
 export type ItemType = z.infer<typeof itemTypeSchema>;
 export type ProductFilter = z.infer<typeof productFilterSchema>;
+export type CohortInput = z.infer<typeof cohortSchema>;
+export type WaitInput = z.infer<typeof waitSchema>;
+export type OfferInput = z.infer<typeof offerSchema>;
+export type WorkInput = z.infer<typeof workSchema>;
 export type GrantInput = z.infer<typeof grantSchema>;
 export type RevokeInput = z.infer<typeof revokeSchema>;
 export type ProgressInput = z.infer<typeof progressSchema>;
@@ -409,4 +492,6 @@ export const emptyPage = <T>() => ({
   limit: 20,
   totalPages: 0,
 });
+export * from "./cohort";
+export { cohortCalendar } from "./calendar";
 export type * from "./types";

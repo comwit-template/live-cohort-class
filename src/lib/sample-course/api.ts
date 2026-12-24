@@ -15,9 +15,11 @@ import type { CommunityAPI } from "@/services/app/api/community";
 import type { ContentAPI } from "@/services/app/api/content";
 import type { EnrollmentsAPI } from "@/services/app/api/enrollments";
 import type { OrdersAPI } from "@/services/app/api/orders";
+import type { SemesterAPI } from "@/services/app/api/semester";
 import type { PurchasesAPI } from "@/services/app/api/purchases";
 import type { UserAPI } from "@/services/app/api/user";
 import { courseSummary, publicSections, sampleData } from "./catalog";
+import { sampleCohortViews } from "./cohorts";
 import {
   dateLabel,
   enroll,
@@ -25,6 +27,7 @@ import {
   load,
   presentCertificates,
   presentEnrollment,
+  presentSemesters,
   update,
   visitor,
 } from "./visitor";
@@ -46,12 +49,13 @@ function pick<T extends { id: string }>(items: T[], id: string): T {
 const compact = (text: string) =>
   text.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();
 
-/** 이 브라우저에 남긴 수강평을 별점에 반영한다. */
+/** 이 브라우저에 남긴 수강평을 별점에 반영하고, 오늘 기준의 기수를 붙인다. */
 function rated<T extends CourseView>(course: T): T {
   const reviews = load().reviews.filter((item) => item.courseId === course.id);
   const sum = reviews.reduce((total, review) => total + review.rating, 0);
   return {
     ...course,
+    cohorts: sampleCohortViews(course.id),
     reviewCount: reviews.length,
     rating: reviews.length ? sum / reviews.length : null,
     ratingLabel: formatRating(sum, reviews.length),
@@ -82,6 +86,15 @@ export const sampleUser: UserAPI = { getMe: async () => visitor };
 
 export const sampleCatalog: CatalogAPI = {
   categories: async () => structuredClone(sampleData.categories),
+  instructors: async () =>
+    structuredClone(
+      sampleData.instructors.map((instructor) => ({
+        ...instructor,
+        courseCount: sampleData.courses.filter(
+          (course) => course.instructorId === instructor.id,
+        ).length,
+      })),
+    ),
   findAll: async (filter, pageable) =>
     paginate(
       browse(sampleData.courses, filter)
@@ -138,6 +151,7 @@ export const sampleCatalog: CatalogAPI = {
 
 export const sampleContent: ContentAPI = {
   banners: async () => structuredClone(sampleData.banners),
+  works: async () => structuredClone(sampleData.works),
   notices: async (pageable) => paginate(sampleData.notices, pageable),
   notice: async (id) => structuredClone(pick(sampleData.notices, id)),
 };
@@ -215,15 +229,34 @@ export const sampleEnrollments: EnrollmentsAPI = {
   certificate: async (id) => pick(presentCertificates(), id),
 };
 
-function quote(itemType: ItemType, itemId: string): QuoteView {
+function quote(
+  itemType: ItemType,
+  itemId: string,
+  cohortId: string | null,
+): QuoteView {
   const item =
     itemType === "course"
       ? findCourse(itemId)
       : pick(sampleData.products, itemId);
+  const cohort =
+    itemType === "course"
+      ? (sampleCohortViews(itemId).find((entry) => entry.id === cohortId) ??
+        null)
+      : null;
   return {
     itemType,
     itemId,
     itemTitle: item.title,
+    cohort,
+    blocked:
+      itemType === "product" || cohort?.canEnroll
+        ? null
+        : cohort
+          ? cohort.canWait
+            ? "모집이 끝났어요. 대기 신청을 남겨주세요."
+            : "지금은 신청할 수 없는 기수예요."
+          : "기수를 골라주세요.",
+    refundPolicy: itemType === "course" ? findCourse(itemId).refundPolicy : "",
     requiresContact: false,
     listPrice: item.price,
     listPriceLabel: formatMoney(item.price),
@@ -244,24 +277,33 @@ function quote(itemType: ItemType, itemId: string): QuoteView {
 
 /** 결제 없이 바로 연다. 실제 결제창으로 가는 길이 없도록 언제나 `free` 로 돌려준다. */
 export const sampleCheckout: CheckoutAPI = {
-  async quote({ itemType, itemId, couponCode }) {
+  async quote({ itemType, itemId, cohortId, couponCode }) {
     return {
-      ...quote(itemType, itemId),
+      ...quote(itemType, itemId, cohortId),
       couponError: couponCode ? "견본에서는 쿠폰을 쓸 수 없어요." : null,
     };
   },
-  async prepare({ itemType, itemId }) {
-    const { itemTitle, listPrice, discount, total, alreadyEnrolled } = quote(
-      itemType,
-      itemId,
-    );
+  async prepare({ itemType, itemId, cohortId }) {
+    const {
+      itemTitle,
+      listPrice,
+      discount,
+      total,
+      alreadyEnrolled,
+      cohort,
+      blocked,
+    } = quote(itemType, itemId, cohortId);
     if (alreadyEnrolled) throw new Error("이미 신청했어요.");
+    if (blocked) throw new Error(blocked);
     const now = Date.now();
     const id = `sample-${now}`;
     const course = itemType === "course" ? findCourse(itemId) : null;
     const product =
       itemType === "product" ? pick(sampleData.products, itemId) : null;
-    enroll(course ? [course.id] : product!.courses.map((entry) => entry.id));
+    enroll(
+      course ? [course.id] : product!.courses.map((entry) => entry.id),
+      cohort && { id: cohort.id, name: cohort.name, startsAt: cohort.startsAt },
+    );
     const order: OrderView = {
       id,
       number: id,
@@ -271,7 +313,7 @@ export const sampleCheckout: CheckoutAPI = {
       itemType,
       itemTypeLabel: course ? "강의" : "상품",
       itemId,
-      itemTitle,
+      itemTitle: cohort ? `${itemTitle} ${cohort.name}` : itemTitle,
       courseId: course?.id ?? null,
       productId: product?.id ?? null,
       status: "confirmed",
@@ -341,7 +383,7 @@ export const sampleCheckout: CheckoutAPI = {
       free: true,
       itemType,
       itemId,
-      continueUrl: course ? `/learn/${course.id}` : "/account/products",
+      continueUrl: course ? "/account/courses" : "/account/products",
       clientKey: "",
       customerKey: "",
       customerEmail: "",
@@ -454,5 +496,50 @@ export const sampleCommunity: CommunityAPI = {
       ),
     });
     return id;
+  },
+};
+
+/** 내 학기와 대기 신청. 모두 이 브라우저에만 남는다. */
+export const sampleSemester: SemesterAPI = {
+  findAll: async () => presentSemesters(),
+  waits: async () => load().waits,
+  async join({ cohortId, name, email, phone }) {
+    const course = sampleData.courses.find((entry) =>
+      sampleCohortViews(entry.id).some((cohort) => cohort.id === cohortId),
+    );
+    const cohort =
+      course &&
+      sampleCohortViews(course.id).find((entry) => entry.id === cohortId);
+    if (!course || !cohort?.canWait)
+      throw new Error("이 기수는 대기 신청을 받지 않아요.");
+    const id = `wait-${cohortId}`;
+    const saved = load().waits;
+    if (!saved.some((wait) => wait.id === id))
+      update({
+        waits: [
+          ...saved,
+          {
+            id,
+            cohortId,
+            cohortName: cohort.name,
+            courseId: course.id,
+            courseTitle: course.title,
+            userId: visitor.id,
+            name,
+            email,
+            phone,
+            status: "waiting",
+            statusLabel: "대기 중",
+            order: null,
+            queuedLabel: dateLabel(),
+            offerExpiresLabel: null,
+            startsAt: cohort.startsAt,
+          },
+        ],
+      });
+    return id;
+  },
+  async leave(waitId) {
+    update({ waits: load().waits.filter((wait) => wait.id !== waitId) });
   },
 };

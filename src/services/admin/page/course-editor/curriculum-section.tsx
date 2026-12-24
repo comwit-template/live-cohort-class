@@ -33,8 +33,8 @@ export function CurriculumSection(props: CurriculumSectionProps) {
   const lessonCount = sections.reduce((n, s) => n + s.lessons.length, 0);
   return (
     <AdminSection
-      title="커리큘럼"
-      meta={`섹션 ${sections.length} · 레슨 ${lessonCount}`}
+      title="주차별 시간표"
+      meta={`${sections.length}주 · 레슨 ${lessonCount}`}
       action={
         <Button
           type="button"
@@ -44,18 +44,18 @@ export function CurriculumSection(props: CurriculumSectionProps) {
           disabled={props.busy || sections.length >= 50}
         >
           <Plus className="size-4" aria-hidden="true" />
-          섹션 추가
+          주 추가
         </Button>
       }
     >
       {sections.length === 0 ? (
         <EmptyState
-          title="섹션이 없습니다"
-          description="섹션을 추가하고 레슨을 넣으세요. 레슨이 있어야 공개할 수 있습니다."
+          title="아직 한 주도 없습니다"
+          description="주를 추가하고 과제와 준비물을 적으세요. 레슨이 있어야 공개할 수 있습니다."
         />
       ) : null}
       {sections.map((section, si) => {
-        const name = `섹션 ${si + 1}`;
+        const name = `${si + 1}주`;
         return (
           <div
             key={section.id ?? `new-${si}`}
@@ -66,7 +66,7 @@ export function CurriculumSection(props: CurriculumSectionProps) {
                 <Input
                   value={section.title}
                   maxLength={120}
-                  placeholder="섹션 제목"
+                  placeholder="이번 주 주제"
                   onChange={(e) =>
                     props.onUpdateSection(si, { title: e.target.value })
                   }
@@ -91,6 +91,26 @@ export function CurriculumSection(props: CurriculumSectionProps) {
                 onClick={() => props.onRemoveSection(si)}
                 disabled={props.busy}
               />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField label={`${name} 과제`}>
+                <Input
+                  value={section.assignment}
+                  maxLength={300}
+                  onChange={(e) =>
+                    props.onUpdateSection(si, { assignment: e.target.value })
+                  }
+                />
+              </TextField>
+              <TextField label={`${name} 준비물`}>
+                <Input
+                  value={section.supplies}
+                  maxLength={300}
+                  onChange={(e) =>
+                    props.onUpdateSection(si, { supplies: e.target.value })
+                  }
+                />
+              </TextField>
             </div>
             {section.lessons.map((lesson, li) => (
               <LessonEditor

@@ -22,6 +22,7 @@ export const manageActions = action<DomainActions>(({ state }) => {
         id: banner.id,
         title: banner.title,
         image: banner.image,
+        mobileImage: banner.mobileImage,
         linkUrl: banner.linkUrl,
         headline: banner.headline,
         text: banner.text,
@@ -42,6 +43,9 @@ export const manageActions = action<DomainActions>(({ state }) => {
     }
     setImage(image: ImageAsset | null) {
       this.model.draft.image = image;
+    }
+    setMobileImage(image: ImageAsset | null) {
+      this.model.draft.mobileImage = image;
     }
     async save() {
       const image = this.model.draft.image;
@@ -67,6 +71,7 @@ export const manageActions = action<DomainActions>(({ state }) => {
             id: banner.id,
             title: banner.title,
             image: banner.image,
+            mobileImage: banner.mobileImage,
             linkUrl: banner.linkUrl,
             headline: banner.headline,
             text: banner.text,

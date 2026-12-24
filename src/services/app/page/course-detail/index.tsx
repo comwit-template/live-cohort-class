@@ -1,18 +1,22 @@
 "use client";
 
-import { keepPreviousKey } from "@/lib/state";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { keepPreviousKey } from "@/lib/state";
+import { pickCohort } from "@/lib/course";
 import { useCatalog } from "@/services/app/state/catalog";
-import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
-import { useVisitorRefresh } from "@/services/app/_components/visitor-only";
-import { CourseNotFound } from "./not-found";
 import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
-import { sectionMarkdown } from "@/lib/markdown-content";
-import { cn } from "@/lib/utils/cn";
+import { useVisitorRefresh } from "@/services/app/_components/visitor-only";
+import { CourseTimetable } from "@/services/app/_components/course-timetable";
+import { Photo } from "@/services/app/_components/photo";
+import { SiteFooter } from "@/services/app/_components/site-footer";
+import { CourseNotFound } from "./not-found";
 import { CurriculumSection } from "./curriculum-section";
+import { CourseWorks } from "./course-works";
 import { ReviewsSection } from "./reviews-section";
+import { ApplyPanel, ApplyBar } from "./apply-panel";
 import {
   CourseActionBones,
   CourseSectionBones,
@@ -23,29 +27,27 @@ export { CourseDetailSkeleton } from "./skeleton";
 export { CourseNotFound } from "./not-found";
 
 /**
- * 라우트 `courses/[id]` 의 본문. 라우트 파일은 정적 Server Component 로 두고(src/app/.ai.md → Data routes)
- * URL 의 id 는 서버 params 가 아니라 여기서 `useParams` 로 읽는다. 그래야 본문이 서버 왕복 없이 바로 그려진다.
+ * 라우트 `courses/[id]` 의 본문. URL 의 id 는 서버 params 가 아니라 여기서 `useParams` 로 읽는다.
+ * 그래야 본문이 서버 왕복 없이 바로 그려진다.
  */
 export function CourseDetailRoute() {
   const { id } = useParams<{ id?: string }>();
   return <CourseDetail courseId={id} />;
 }
 
-// 강의 상세. 디자인은 섹션 파일로 나눠 바꾼다(page.ai.md).
-// 읽는 상태: useCatalog detail(.suspend(courseId)) — 리소스 하나, `.suspend` 하나. 수강평은 reviews-section 이 별도 query 로 지연 로드한다.
-//
-// 진입 셋이 같은 `.suspend(id)` 한 줄을 탄다. 무엇을 그릴지는 모델의 `seed` 가 정한다(state.ai.md → Detail seed).
-//   - 직접 진입·새로고침·공유·봇: suspend → 같은 요청에서 SSR(SEO), 결과가 클라 캐시로 스트리밍. 전체 필드(CourseView).
-//   - 목록에서 소프트 내비: 목록 항목(CourseSummary)이 seed 라 기다리지 않고 제목·가격·요약을 바로 그린다(`isPartial: true`).
-//     상세 전용 영역(소개·강사·커리큘럼·수강 여부)만 뼈대이고, 커밋 뒤 전체 응답이 오면 덮는다.
-//   - 목록 데이터 없는 소프트 내비(학습 화면 → 강의 등): 라우트의 CourseDetailSkeleton 뒤 클라에서 받는다.
-// `data === null` 은 없는·비공개 강의(API 가 null 을 돌려준다). 업그레이드 실패(`isError`)는 seed 내용을 지우지 않고 재시도만 보여 준다.
-export default function CourseDetail({ courseId }: { courseId: string | undefined }) {
+// 읽는 상태: useCatalog detail(.suspend(courseId)). 목록에서 들어오면 목록 항목이 seed 라 제목·기수·가격을 바로 그리고
+// 상세 전용 영역(소개·강사·주차 내용)만 뼈대로 둔다(state.ai.md → Detail seed). `data === null` 은 없는·비공개 과정이다.
+export default function CourseDetail({
+  courseId,
+}: {
+  courseId: string | undefined;
+}) {
   const catalog = useCatalog((state) => ({
     // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
     detail: state.detail.suspend(courseId ?? keepPreviousKey),
     actions: state.actions,
   }));
+  const [picked, setPicked] = useState<string | null>(null);
   useVisitorRefresh(
     () =>
       Promise.all([
@@ -57,137 +59,116 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
   const course = catalog.detail.data;
   if (courseId == null && !course && !catalog.detail.isSuccess) return null;
   if (!course) return <CourseNotFound />;
-  // 전체(CourseView)면 값, seed 만 있으면 null. 상세 전용 영역은 필드 유무가 아니라 이 값으로 분기한다.
+  // 전체(CourseView)면 값, seed 만 있으면 null.
   const full = catalog.detail.isPartial ? null : catalog.detail.data;
   const bones = !full && !catalog.detail.isError;
+  const cohort =
+    course.cohorts.find((item) => item.id === picked) ??
+    pickCohort(course.cohorts);
+  const apply = { course, cohort, enrollment: full?.enrollment ?? null };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      {course.thumbnail ? (
-        <img
-          src={course.thumbnail.url}
-          width={course.thumbnail.width}
-          height={course.thumbnail.height}
-          alt=""
-          className="mb-8 aspect-video w-full max-w-3xl rounded-card object-cover"
-        />
-      ) : null}
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["course-detail"]}
-      </p>
-      <h1 className="mt-2 text-display-sm text-balance">{course.title}</h1>
-      <p className="mt-2 text-body">
-        {course.priceLabel}
-        {course.originalPriceLabel ? (
-          <span className="ml-2 text-muted-foreground line-through">
-            {course.originalPriceLabel}
-          </span>
-        ) : null}
-        {course.discountEndsLabel ? (
-          <span className="ml-2 text-body-sm text-muted-foreground">
-            {course.discountEndsLabel}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-1 text-body-sm text-muted-foreground">
-        {course.categoryName ?? "—"} · {course.levelLabel} · {course.lessonCount}개
-        레슨 · {course.totalDurationLabel} · {course.ratingLabel} (
-        {course.reviewCount}) · 수강생 {course.enrollmentCount}명
-      </p>
-      {course.summary ? (
-        <p className="mt-4 text-body text-soft-foreground">{course.summary}</p>
-      ) : null}
-
-      <div className="mt-6">
-        {full ? (
-          full.enrollment ? (
-            <Button asChild>
-              <Link href={`/learn/${course.id}`}>
-                이어서 수강하기 ({full.enrollment.progressPercent}%)
-              </Link>
-            </Button>
-          ) : (
-            <Button asChild>
-              <Link href={`/checkout/course/${course.id}`}>
-                {course.isFree ? "무료로 수강 신청" : siteText.pages["checkout"]}
-              </Link>
-            </Button>
-          )
-        ) : bones ? (
-          <CourseActionBones />
-        ) : (
-          // 업그레이드 실패. 목록에서 온 내용은 그대로 두고 상세 전용 영역만 다시 받는다.
-          <p className="flex items-center gap-2 text-body-sm text-destructive">
+    <>
+      <main className="pb-10">
+        <div className="sem-wrap pt-10 md:pt-20">
+          <h1 className="sem-h1">{course.title}</h1>
+          <p className="sem-prose mt-5">{course.summary}</p>
+        </div>
+        <div className="sem-wrap mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
+          <Photo image={course.thumbnail} ratio="3 / 2" eager />
+          <ApplyPanel
+            {...apply}
+            onCohort={setPicked}
+            fallback={bones ? <CourseActionBones /> : null}
+          />
+        </div>
+        {catalog.detail.isError ? (
+          <p className="sem-wrap mt-8 flex items-center gap-2 text-body text-destructive">
             상세 정보를 불러오지 못했습니다.
             <Button
               variant="link"
-              size="sm"
               onClick={() => catalog.actions.refreshDetail()}
             >
               다시 시도
             </Button>
           </p>
-        )}
-      </div>
+        ) : null}
 
-      {full ? (
-        full.instructor ? (
-          <section className="mt-10">
-            <h2 className="text-title-lg">강사</h2>
-            {full.instructor.image ? (
-              <img
-                src={full.instructor.image.thumb ?? full.instructor.image.url}
-                width={full.instructor.image.width}
-                height={full.instructor.image.height}
-                alt=""
-                className="mt-3 size-20 rounded-full object-cover"
+        <section className="sem-wrap pt-24 md:pt-36">
+          <h2 className="sem-h2">
+            {course.format === "cohort"
+              ? `${course.weekCount}주 시간표`
+              : "커리큘럼"}
+          </h2>
+          <div className="mt-8">
+            {course.format === "cohort" ? (
+              <CourseTimetable
+                course={course}
+                cohortId={cohort?.id}
+                onCohort={setPicked}
+                action={false}
               />
+            ) : full ? (
+              <CurriculumSection sections={full.sections} />
+            ) : bones ? (
+              <CurriculumBones />
             ) : null}
-            <p className="mt-2 text-body">
-              {full.instructor.name}
-              {full.instructor.title ? (
-                <span className="ml-2 text-body-sm text-muted-foreground">
-                  {full.instructor.title}
-                </span>
-              ) : null}
-            </p>
-            {full.instructor.bio ? (
-              <p className="mt-1 text-body-sm text-soft-foreground">
-                {full.instructor.bio}
-              </p>
-            ) : null}
-          </section>
-        ) : null
-      ) : bones ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">강사</h2>
-          <CourseSectionBones lines={2} />
+          </div>
         </section>
-      ) : null}
 
-      {full ? (
-        full.description ? (
-          <section className="mt-10">
-            <h2 className="text-title-lg">강의 소개</h2>
+        {full?.scene ? (
+          <div className="pt-24 md:pt-36">
+            <Photo
+              image={full.scene}
+              ratio="2 / 1"
+              focus="50% 28%"
+              className="max-md:!aspect-[3/2]"
+            />
+          </div>
+        ) : null}
+
+        <section className="sem-wrap grid gap-14 pt-20 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14 md:pt-28">
+          {full ? (
             <MarkdownViewer
               value={full.description}
-              className={cn("mt-2", sectionMarkdown)}
+              className="max-w-[38em] text-[17px] leading-[1.75] [&_h2]:text-[26px] [&_h2]:font-bold [&_h2]:tracking-[-0.04em]"
             />
-          </section>
-        ) : null
-      ) : bones ? (
-        <section className="mt-10">
-          <h2 className="text-title-lg">강의 소개</h2>
-          <CourseSectionBones />
+          ) : bones ? (
+            <CourseSectionBones lines={6} />
+          ) : null}
+          {full?.instructor ? (
+            <Link href={`/teachers#${full.instructor.id}`} className="block">
+              <Photo
+                image={full.instructor.image}
+                ratio="4 / 5"
+                focus="50% 20%"
+              />
+              <p className="mt-4 text-[22px] font-bold tracking-[-0.03em]">
+                {full.instructor.name}
+              </p>
+              <p className="mt-2 text-body text-soft-foreground">
+                {full.instructor.bio}
+              </p>
+            </Link>
+          ) : null}
         </section>
-      ) : null}
 
-      {full ? (
-        <CurriculumSection sections={full.sections} />
-      ) : bones ? (
-        <CurriculumBones />
-      ) : null}
-      <ReviewsSection courseId={course.id} />
-    </main>
+        <CourseWorks courseId={course.id} />
+
+        {full?.refundPolicy ? (
+          <section className="sem-wrap pt-24">
+            <h2 className="text-[26px] font-bold tracking-[-0.04em]">
+              환불 기준
+            </h2>
+            <p className="sem-prose mt-4 whitespace-pre-line">
+              {full.refundPolicy}
+            </p>
+          </section>
+        ) : null}
+        <ReviewsSection courseId={course.id} />
+      </main>
+      <SiteFooter />
+      <ApplyBar {...apply} />
+    </>
   );
 }

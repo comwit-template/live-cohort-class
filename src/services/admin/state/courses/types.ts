@@ -48,6 +48,7 @@ export type DomainActions = {
     patch: Partial<LessonInput>,
   ): void;
   setThumbnail(image: ImageAsset | null): void;
+  setScene(image: ImageAsset | null): void;
   /** 저장 성공 시 강의 id, 실패 시 null */
   save(): Promise<string | null>;
   archive(id: string): Promise<void>;

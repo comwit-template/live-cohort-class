@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEnrollments } from "@/services/app/state/enrollments";
+import { siteInfo } from "@/lib/site-info";
 import { siteText, courseText } from "@/lib/ui-text";
 
 export { CertificateSkeleton } from "./skeleton";
@@ -16,8 +17,8 @@ export default function Certificate({ certificateId }: { certificateId: string }
   const query = enrollments.certificate;
   const certificate = query.data;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="sem-wrap pt-12 pb-32 md:pt-24">
+      <h1 className="sem-h2 text-balance">
         {siteText.pages["certificate"]}
       </h1>
       {query.isError ? (
@@ -30,20 +31,22 @@ export default function Certificate({ certificateId }: { certificateId: string }
       ) : !certificate ? (
         <p className="mt-8 text-body text-muted-foreground">{courseText.empty}</p>
       ) : (
-        <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
-          <dt className="text-muted-foreground">수료번호</dt>
-          <dd>{certificate.number}</dd>
-          <dt className="text-muted-foreground">강의</dt>
-          <dd>{certificate.courseTitle}</dd>
-          <dt className="text-muted-foreground">강사</dt>
-          <dd>{certificate.instructorName ?? "—"}</dd>
-          <dt className="text-muted-foreground">수강생</dt>
-          <dd>{certificate.userName}</dd>
-          <dt className="text-muted-foreground">총 학습 시간</dt>
-          <dd>{certificate.totalDurationLabel}</dd>
-          <dt className="text-muted-foreground">발급일</dt>
-          <dd>{certificate.issuedLabel}</dd>
-        </dl>
+        <article className="mt-10 flex aspect-[2/3] w-full max-w-[520px] flex-col bg-white p-8 shadow-[0_18px_30px_-18px_rgb(0_0_0/0.5)] md:p-12">
+          <p className="text-[11px] font-semibold tracking-[0.62em]">{siteInfo.name}</p>
+          <p className="mt-auto text-[17px]">{certificate.userName}</p>
+          <h2 className="sem-h2 mt-3 text-balance">{certificate.courseTitle}</h2>
+          <p className="mt-6 text-body leading-relaxed text-soft-foreground">
+            위 과정을 모두 마쳤습니다.
+          </p>
+          <dl className="mt-10 grid grid-cols-[72px_1fr] gap-y-1 border-t border-foreground pt-5 text-body-sm">
+            <dt>강사</dt>
+            <dd>{certificate.instructorName ?? ""}</dd>
+            <dt>발급일</dt>
+            <dd>{certificate.issuedLabel}</dd>
+            <dt>번호</dt>
+            <dd>{certificate.number}</dd>
+          </dl>
+        </article>
       )}
       <p className="mt-8 text-body-sm">
         <Link href="/account/courses" className="underline">

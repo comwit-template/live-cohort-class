@@ -9,13 +9,13 @@ import { Button } from "@/lib/components/ui/button";
  */
 export function CourseNotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-6 py-16">
-      <h1 className="text-display-sm text-balance">강의를 찾을 수 없습니다</h1>
+    <main className="sem-wrap flex flex-col items-start gap-4 py-24">
+      <h1 className="sem-h2">과정을 찾을 수 없어요</h1>
       <p className="text-body text-soft-foreground">
-        공개가 끝났거나 주소가 바뀐 강의입니다.
+        공개가 끝났거나 주소가 바뀐 과정이에요.
       </p>
       <Button asChild className="mt-2">
-        <Link href="/courses">강의 목록으로</Link>
+        <Link href="/courses">과정 보기</Link>
       </Button>
     </main>
   );

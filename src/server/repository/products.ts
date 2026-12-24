@@ -51,7 +51,7 @@ export type ProductRow = typeof products.$inferSelect & {
 };
 export type BundledCourse = Pick<
   typeof courses.$inferSelect,
-  "id" | "title" | "slug" | "thumbnail" | "lessonCount"
+  "id" | "title" | "slug" | "thumbnail" | "lessonCount" | "format"
 >;
 const productSelect = { product: products, category: categories } as const;
 const shape = (
@@ -145,6 +145,7 @@ export async function findBundledCourses(
       slug: courses.slug,
       thumbnail: courses.thumbnail,
       lessonCount: courses.lessonCount,
+      format: courses.format,
     })
     .from(productCourses)
     .innerJoin(courses, eq(courses.id, productCourses.courseId))
@@ -222,11 +223,15 @@ export async function save(input: ProductInput, actorId: string) {
     );
     const courseRows = input.courseIds.length
       ? await tx
-          .select({ id: courses.id })
+          .select({ id: courses.id, format: courses.format })
           .from(courses)
           .where(and(inArray(courses.id, input.courseIds), isNull(courses.deletedAt)))
       : [];
     ensure(courseRows.length === input.courseIds.length, "유효한 강의만 묶을 수 있습니다.");
+    ensure(
+      courseRows.every((course) => course.format !== "cohort"),
+      "기수제 과정은 묶을 수 없습니다. 기수마다 정원이 있어 과정에서 따로 신청받습니다.",
+    );
 
     const data = {
       title: input.title,

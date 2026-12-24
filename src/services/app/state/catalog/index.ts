@@ -1,5 +1,6 @@
 "use client";
 export * from "./types";
+export { ALL_COURSES } from "./list-args";
 import { create } from "@comwit/state";
 import { domain } from "./model";
 import { manageActions } from "./actions/manage";

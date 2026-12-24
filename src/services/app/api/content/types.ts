@@ -5,4 +5,5 @@ export interface ContentAPI {
   notices(pageable: PageRequest): Promise<Pageable<Types.NoticeView>>;
   notice(id: string): Promise<Types.NoticeView>;
   banners(): Promise<Types.BannerView[]>;
+  works(): Promise<Types.WorkView[]>;
 }

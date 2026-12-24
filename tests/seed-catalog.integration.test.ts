@@ -8,7 +8,8 @@ import { migrate } from "drizzle-orm/libsql/migrator";
 import { v7 as uuid } from "uuid";
 import type { Database } from "@/server/db";
 import * as schema from "@/server/db/schema";
-import { sampleData } from "@/lib/sample-course";
+import { sampleCohorts, sampleData } from "@/lib/sample-course";
+import { cohortView } from "@/lib/course";
 
 const context = vi.hoisted(() => ({ db: null as Database | null }));
 vi.mock("@/server/db", () => ({ getDb: async () => context.db! }));
@@ -20,6 +21,7 @@ vi.mock("@/server/payments", () => ({}));
 import { samplePhotos, seedCatalog } from "../scripts/seed/catalog";
 import {
   catalogRepository,
+  cohortRepository,
   contentRepository,
   productRepository,
 } from "@/server/repository";
@@ -28,6 +30,7 @@ import {
   presentCourseDetail,
   presentNotice,
   presentProductDetail,
+  presentWork,
 } from "@/server/course/presenters";
 
 let dir: string;
@@ -86,6 +89,13 @@ async function visible(view: unknown) {
   for (const { id } of (await catalogRepository.findAll(everything, all)).items) {
     const course = await catalogRepository.findById(id);
     names.set(id, course.slug);
+    for (const cohort of course.cohorts)
+      names.set(
+        cohort.id,
+        sampleCohorts().find(
+          (item) => item.courseId === course.slug && item.name === cohort.name,
+        )!.id,
+      );
     course.sections.forEach((section, s) => {
       names.set(section.id, `${course.slug}-${s + 1}`);
       section.lessons.forEach((lesson, l) =>
@@ -108,9 +118,10 @@ async function visible(view: unknown) {
 }
 
 it("moves the whole sample platform so the live screens show the same content", async () => {
-  const { courses, products, banners, notices, categories } = sampleData;
+  const { courses, products, banners, notices, categories, works } = sampleData;
   expect(await seedCatalog(await uploaded())).toEqual({
     added: courses.length,
+    worksKept: false,
     bannersKept: false,
     noticesKept: false,
   });
@@ -121,7 +132,20 @@ it("moves the whole sample platform so the live screens show the same content", 
       presentCourseDetail(await catalogRepository.findById(id, true), "full"),
     ),
   );
-  expect(await visible(details)).toEqual(await visible(courses));
+  // 견본의 기수는 부를 때 세므로 같은 방법으로 붙여 비교한다.
+  const withCohorts = courses.map((course) => ({
+    ...course,
+    cohorts: sampleCohorts()
+      .filter((cohort) => cohort.courseId === course.id)
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+      .map((cohort) => cohortView(cohort, { taken: 0, waiting: 0 })),
+  }));
+  expect(await visible(details)).toEqual(await visible(withCohorts));
+  expect(
+    (await visible((await contentRepository.findWorks(true)).map(presentWork))).map(
+      ({ id: _id, ...work }: { id: string }) => work,
+    ),
+  ).toEqual((await visible(works)).map(({ id: _id, ...work }: { id: string }) => work));
   expect(
     await visible(
       await Promise.all(
@@ -181,10 +205,12 @@ it("keeps the owner's edits when it runs again", async () => {
 
   expect(await seedCatalog(photos)).toEqual({
     added: 0,
+    worksKept: true,
     bannersKept: left > 0,
     noticesKept: sampleData.notices.length > 0,
   });
   expect((await catalogRepository.findById(id)).title).toBe("운영자가 고친 강의");
+  expect(await cohortRepository.findAll()).toHaveLength(sampleCohorts().length);
   expect(await contentRepository.findBanners()).toHaveLength(left);
   expect((await catalogRepository.findInstructors()).length).toBe(
     sampleData.instructors.length,

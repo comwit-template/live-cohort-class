@@ -44,6 +44,7 @@ export const manageActions = action<DomainActions>(({ state }) => {
         async () => {
           await adminStudents.grant({
             courseId: input.courseId,
+            cohortId: input.cohortId,
             email: input.email.trim(),
             expiresAt: input.expiresAt?.trim() ? input.expiresAt : null,
           });

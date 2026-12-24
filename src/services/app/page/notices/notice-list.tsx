@@ -23,15 +23,14 @@ export function NoticeList() {
       ) : (
         <ul
           aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-3">
+          className="mt-10 border-b border-[color:var(--line-strong)]">
           {list.data.items.map((notice) => (
-            <li key={notice.id}>
-              <Link href={`/notices/${notice.id}`} className="block">
-                <p className="text-title-md">
-                  {notice.pinned ? "[고정] " : ""}
+            <li key={notice.id} className="border-t border-[color:var(--line-strong)]">
+              <Link href={`/notices/${notice.id}`} className="block py-6">
+                <p className="text-[20px] font-bold tracking-[-0.03em] md:text-[24px]">
                   {notice.title}
                 </p>
-                <p className="text-body-sm text-muted-foreground">
+                <p className="mt-1 text-body-sm text-muted-foreground empty:hidden">
                   {notice.publishedLabel ?? notice.createdLabel}
                 </p>
               </Link>

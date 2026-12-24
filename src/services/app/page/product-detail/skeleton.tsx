@@ -10,7 +10,7 @@ export function ProductDetailSkeleton() {
   return (
     <main
       aria-busy="true"
-      className="mx-auto w-full max-w-5xl px-6 py-16"
+      className="sem-wrap pt-12 pb-32 md:pt-24"
     >
       <Skeleton className="h-4 w-20" />
       <Skeleton className="mt-3 h-8 w-3/4" />

@@ -30,7 +30,7 @@ export function ReviewForm({
   }));
   return (
     <section className="flex max-w-lg flex-col gap-2">
-      <h2 className="text-title-lg">{courseText.reviews}</h2>
+      <h2 className="text-[26px] font-bold tracking-[-0.04em]">{courseText.reviews}</h2>
       <Select value={rating} onValueChange={setRating}>
         <SelectTrigger>
           <SelectValue />
@@ -47,7 +47,7 @@ export function ReviewForm({
         <Textarea
           value={content}
           onChange={(event) => setContent(event.target.value)}
-          placeholder="강의는 어땠나요? (5자 이상)"
+          placeholder="수업은 어땠나요? (5자 이상)"
         />
       </TextField>
       <Button

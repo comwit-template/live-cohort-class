@@ -16,6 +16,8 @@ export const adminRoutes = {
   dashboard: ADMIN_BASE_PATH,
   courses: `${ADMIN_BASE_PATH}/courses`,
   courseEditor: (id: string) => `${ADMIN_BASE_PATH}/courses/${id}`,
+  cohorts: `${ADMIN_BASE_PATH}/cohorts`,
+  works: `${ADMIN_BASE_PATH}/works`,
   products: `${ADMIN_BASE_PATH}/products`,
   productEditor: (id: string) => `${ADMIN_BASE_PATH}/products/${id}`,
   students: `${ADMIN_BASE_PATH}/students`,

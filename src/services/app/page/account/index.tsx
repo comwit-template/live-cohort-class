@@ -38,7 +38,7 @@ export default function Account() {
           </div>
           {sampleCourse ? (
             <p className="text-body-sm text-soft-foreground">
-              견본 플랫폼이라 로그인 없이 볼 수 있어요. 신청과 진도는 이
+              견본 학교라 로그인 없이 볼 수 있어요. 신청과 진도는 이
               브라우저에만 남아요.
             </p>
           ) : (

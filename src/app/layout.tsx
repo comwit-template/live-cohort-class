@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import localFont from "next/font/local";
+import "@fontsource-variable/sofia-sans-extra-condensed";
 import "./globals.css";
 // Client Component SSR의 `.suspend()` queryFn이 Server Function을 같은 요청 scope로 실행하게 한다.
 import "@/lib/server-action/ssr-bridge";

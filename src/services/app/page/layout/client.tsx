@@ -1,7 +1,7 @@
 'use client'
 
 import { useUser, type User } from '@/services/app/state/user'
-import { SiteHeader } from '@/services/app/_components/site-header'
+import { SiteHeader, SiteTabs } from '@/services/app/_components/site-header'
 
 /**
  * AppLayoutClient Component
@@ -21,9 +21,10 @@ export function AppLayoutClient({ children, initialUser }: {
   useUser.hydrate({ me: { data: initialUser } })
 
   return (
-    <>
+    <div className="sem">
       <SiteHeader />
       {children}
-    </>
+      <SiteTabs />
+    </div>
   )
 }

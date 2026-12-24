@@ -13,8 +13,7 @@ export function CurriculumSection({ sections }: { sections: SectionView[] }) {
   const [previewId, setPreviewId] = useState<string | null>(null);
   if (sections.length === 0) return null;
   return (
-    <section className="mt-10">
-      <h2 className="text-title-lg">커리큘럼</h2>
+    <section>
       <ol className="mt-2 flex flex-col gap-4">
         {sections.map((section) => (
           <li key={section.id}>

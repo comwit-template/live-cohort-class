@@ -1,6 +1,7 @@
 import "server-only";
 export * as catalogRepository from "./catalog";
 export * as enrollmentRepository from "./enrollments";
+export * as cohortRepository from "./cohorts";
 export * as orderRepository from "./orders";
 export * as paymentRepository from "./payments";
 export * as couponRepository from "./coupons";

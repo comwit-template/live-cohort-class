@@ -79,6 +79,7 @@ export function CourseEditorContent({ courseId }: { courseId: string | null }) {
               busy={courses.busy}
               onChange={courses.actions.updateDraft}
               onThumbnail={courses.actions.setThumbnail}
+              onScene={courses.actions.setScene}
             />
             <CurriculumSection
               draft={draft}

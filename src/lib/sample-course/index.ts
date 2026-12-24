@@ -1,4 +1,5 @@
 export { sampleData } from "./catalog";
+export { sampleCohorts } from "./cohorts";
 export {
   sampleCatalog,
   sampleCheckout,
@@ -7,5 +8,6 @@ export {
   sampleEnrollments,
   sampleOrders,
   samplePurchases,
+  sampleSemester,
   sampleUser,
 } from "./api";

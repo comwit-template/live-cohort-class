@@ -12,9 +12,10 @@ try {
     ".agents/state/seed-photos.json",
     (file, key) => uploadImage(SEED_OWNER, photos[key].folder, file),
   );
-  const { added, bannersKept, noticesKept } = await seedCatalog(uploaded);
+  const { added, worksKept, bannersKept, noticesKept } = await seedCatalog(uploaded);
   console.log(
-    `강의 ${added}개를 새로 등록했습니다. ` +
+    `과정 ${added}개를 새로 등록했습니다. ` +
+      (worksKept ? "학생 작업이 있어 그대로 두었습니다. " : "학생 작업도 등록했습니다. ") +
       (bannersKept
         ? "배너가 있어 그대로 두었습니다. "
         : "배너도 등록했습니다. ") +

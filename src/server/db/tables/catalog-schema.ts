@@ -50,6 +50,16 @@ export const courses = sqliteTable(
     /** TipTap HTML */
     description: text("description").notNull().default(""),
     thumbnail: text("thumbnail"),
+    /** 상세에 크게 나오는 수업 장면 사진(ImageAsset JSON). 비우면 나오지 않는다. */
+    scene: text("scene"),
+    /** cohort 면 기수를 골라야만 신청할 수 있다. always 는 언제든 신청한다. */
+    format: text("format", { enum: ["always", "cohort"] })
+      .notNull()
+      .default("always"),
+    /** 라이브 한 번의 길이(분). 기수제에서 쓴다. */
+    liveMinutes: integer("live_minutes").notNull().default(120),
+    /** 환불 기준. 상세와 신청 화면에 나온다. */
+    refundPolicy: text("refund_policy").notNull().default(""),
     level: text("level", { enum: ["beginner", "intermediate", "advanced"] })
       .notNull()
       .default("beginner"),
@@ -59,6 +69,8 @@ export const courses = sqliteTable(
     status: text("status", { enum: ["draft", "published", "archived"] })
       .notNull()
       .default("draft"),
+    /** 섹션 수. 기수제에서는 주 수다. */
+    weekCount: integer("week_count").notNull().default(0),
     lessonCount: integer("lesson_count").notNull().default(0),
     totalDurationSeconds: integer("total_duration_seconds")
       .notNull()
@@ -90,6 +102,9 @@ export const sections = sqliteTable(
       .notNull()
       .references(() => courses.id),
     title: text("title").notNull(),
+    /** 시간표에 나오는 과제와 준비물 */
+    assignment: text("assignment").notNull().default(""),
+    supplies: text("supplies").notNull().default(""),
     position: integer("position").notNull().default(0),
     ...timestamps(),
   },

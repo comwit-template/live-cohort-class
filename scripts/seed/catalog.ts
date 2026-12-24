@@ -1,9 +1,10 @@
 import "server-only";
 import type { UploadFolder } from "../../src/lib/course";
 import type { ImageAsset } from "../../src/lib/image";
-import { sampleData } from "../../src/lib/sample-course";
+import { sampleCohorts, sampleData } from "../../src/lib/sample-course";
 import {
   catalogRepository,
+  cohortRepository,
   contentRepository,
   productRepository,
 } from "../../src/server/repository";
@@ -19,12 +20,13 @@ export function samplePhotos(): Record<
   string,
   { file: string; folder: UploadFolder }
 > {
-  const { courses, instructors, products, banners } = sampleData;
+  const { courses, instructors, products, banners, works } = sampleData;
   const groups: [UploadFolder, (ImageAsset | null)[]][] = [
-    ["courses", courses.map((course) => course.thumbnail)],
+    ["courses", courses.flatMap((course) => [course.thumbnail, course.scene])],
     ["instructors", instructors.map((instructor) => instructor.image)],
     ["products", products.map((product) => product.thumbnail)],
-    ["banners", banners.map((banner) => banner.image)],
+    ["banners", banners.flatMap((banner) => [banner.image, banner.mobileImage])],
+    ["works", works.map((work) => work.image)],
   ];
   return Object.fromEntries(
     groups.flatMap(([folder, images]) =>
@@ -40,14 +42,15 @@ export const photoKey = (folder: UploadFolder, image: ImageAsset) =>
   `${folder}:${image.url}`;
 
 /**
- * 견본 분야·강사·강의와 커리큘럼·묶음 상품·배너·공지를 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
- * 이미 있는 강의와 상품은 덮지 않고, 배너와 공지는 하나라도 있으면 그대로 둔다.
+ * 견본 분야·강사·과정과 8주 시간표·기수·학생 작업·묶음 상품·배너·공지를 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
+ * 기수의 날짜는 옮기는 날을 기준으로 굳는다. 기수가 하나라도 있는 과정에는 만들지 않는다.
+ * 이미 있는 과정과 상품은 덮지 않고, 배너와 공지, 학생 작업은 하나라도 있으면 그대로 둔다.
  */
 export async function seedCatalog(photos: Record<string, ImageAsset>) {
-  const { categories, instructors, courses, products, banners, notices } =
+  const { categories, instructors, courses, products, banners, works, notices } =
     sampleData;
   const uploaded = (folder: UploadFolder, image: ImageAsset | null) =>
-    image && photos[photoKey(folder, image)];
+    (image && photos[photoKey(folder, image)]) ?? null;
 
   const categoryIds = new Map(
     (await catalogRepository.findCategories()).map((c) => [c.slug, c.id]),
@@ -82,6 +85,7 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
     if (page >= found.totalPages) break;
   }
   let added = 0;
+  const cohorts = sampleCohorts();
   // 목록은 최근 공개순이므로 뒤에서부터 넣어 견본과 같은 순서로 보이게 한다.
   for (const course of courses.toReversed()) {
     if (courseIds.has(course.slug)) continue;
@@ -96,6 +100,10 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
           summary: course.summary,
           description: course.description,
           thumbnail: uploaded("courses", course.thumbnail),
+          scene: uploaded("courses", course.scene),
+          format: course.format,
+          liveMinutes: course.liveMinutes,
+          refundPolicy: course.refundPolicy,
           level: course.level,
           price: course.price,
           discountPrice: course.discountPrice,
@@ -103,6 +111,8 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
           status: "published",
           sections: course.sections.map((section) => ({
             title: section.title,
+            assignment: section.assignment,
+            supplies: section.supplies,
             lessons: section.lessons.map((lesson) => ({
               title: lesson.title,
               video: lesson.video && {
@@ -120,6 +130,41 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
     );
     added += 1;
   }
+  // 과정을 넣다가 멈췄을 수 있어, 기수가 하나도 없는 과정을 찾아 채운다. 운영자가 만든 기수가 있으면 건드리지 않는다.
+  const opened = new Set((await cohortRepository.findAll()).map((c) => c.courseId));
+  for (const cohort of cohorts) {
+    const courseId = courseIds.get(cohort.courseId);
+    if (!courseId || opened.has(courseId)) continue;
+    await cohortRepository.save(
+      {
+        courseId,
+        name: cohort.name,
+        startsAt: cohort.startsAt.toISOString(),
+        skipDates: cohort.skipDates,
+        enrollFrom: cohort.enrollFrom,
+        enrollUntil: cohort.enrollUntil,
+        capacity: cohort.capacity,
+        liveUrl: "",
+        visible: true,
+      },
+      SEED_OWNER,
+    );
+  }
+
+  const worksKept = (await contentRepository.findWorks()).length > 0;
+  if (!worksKept)
+    for (const work of works)
+      await contentRepository.saveWork(
+        {
+          title: work.title,
+          courseId: courseIds.get(work.courseId ?? "") ?? null,
+          image: uploaded("works", work.image)!,
+          caption: work.caption,
+          position: work.position,
+          visible: true,
+        },
+        SEED_OWNER,
+      );
 
   const productSlugs = new Set<string>();
   for (let page = 1; ; page++) {
@@ -161,6 +206,7 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         {
           title: banner.title,
           image: uploaded("banners", banner.image)!,
+          mobileImage: uploaded("banners", banner.mobileImage),
           // 견본 주소의 강의는 slug 이므로 저장된 id 로 바꾼다.
           linkUrl: banner.linkUrl.replace(
             /(?<=^\/courses\/).+$/,
@@ -187,5 +233,5 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         { title, content, pinned, status: "published" },
         SEED_OWNER,
       );
-  return { added, bannersKept, noticesKept };
+  return { added, worksKept, bannersKept, noticesKept };
 }

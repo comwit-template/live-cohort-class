@@ -150,6 +150,7 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
             })
           : await enroll(tx, add, {
               courseId: order.courseId!,
+              cohortId: order.cohortId,
               userId: order.customerId,
               source: "order",
               orderId: order.id,

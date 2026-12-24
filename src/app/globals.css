@@ -3,17 +3,39 @@
 @import "./comwit-tokens.css";
 
 /* ════════════════════════════════════════════════════════════════
-   프로젝트 테마 — comwit-tokens.css 의 L0 값을 여기서 덮는다. 컴포넌트 파일은 손대지 않는다.
-
-   :root {
-     --brand: #0b68ba;          버튼·링크·포커스·선택 표식 전부
-     --brand-strong: #08528f;   hover
-     --radius-scale: 0.6;       모든 반경을 한 번에
-   }
-
-   전역 요소 규칙(button, h1 …)은 @layer base 안에 둔다. 레이어 밖 규칙은
-   Tailwind 유틸을 이겨 컴포넌트의 눌림·포커스 링·서체를 조용히 바꾼다.
+   세메스터 테마. comwit-tokens.css 의 값을 여기서 덮는다. 컴포넌트 파일은 손대지 않는다.
+   콘크리트 회색, 종이 흰색, 먹색에 주황(--point)은 한 화면에 한 곳만 쓴다.
+   숫자와 영문 큰 글씨는 폭이 좁은 --font-narrow, 한글은 Pretendard 다.
    ════════════════════════════════════════════════════════════════ */
+:root {
+  --wall: #dfe1e2; /* 공개 화면의 바탕 */
+  --point: #ff5511;
+  --point-ink: #17181a;
+  --font-narrow: "Sofia Sans Extra Condensed Variable", var(--font-sans);
+  --brand: #17181a;
+  --brand-strong: #000000;
+  --brand-ink: #17181a;
+  --brand-surface: #eceeee;
+  --ink: #17181a;
+  --ink-soft: #3d4043;
+  --ink-muted: #5c6064;
+  --ink-subtle: #7d8286;
+  --surface-subtle: #f1f2f2;
+  --fill: #e8eaea;
+  --fill-strong: #d9dcdd;
+  --line: #d3d6d7;
+  --line-strong: #a9adb0;
+  --radius-scale: 0;
+  --pill-radius: 0px;
+  --glass-split-cool: transparent;
+  --glass-split-warm: transparent;
+  --glass-panel-opacity: 0.97;
+  --glass-dense-opacity: 0.97;
+}
+@theme inline {
+  --color-point: var(--point);
+  --color-wall: var(--wall);
+}
 
 @layer base {
   /* 스크롤바 자리를 늘 잡아 둔다 — 페이지가 스크롤되든 아니든 폭이 같다. 다이얼로그 스크롤 잠금
@@ -27,146 +49,441 @@
   }
 }
 
-/* 수강생 화면의 기본 모양. 디자인을 바꿀 때 이 블록과 위의 테마 토큰을 함께 고친다. */
-.course-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 18px max(20px, calc((100vw - 1280px) / 2));
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
-}
-.course-wordmark {
-  flex: none;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-.course-header nav {
-  display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.course-banners {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-}
-.course-banner {
-  position: relative;
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-}
-.course-banner img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 480px;
-  object-fit: contain;
-}
-/* 문구가 있는 배너. 높이를 낮게 잡아 분야와 강의가 첫 화면에 함께 들어오게 한다. */
-.course-banner[data-titled] img {
-  height: min(360px, 34vw);
-  object-fit: cover;
-  object-position: right 85%;
-}
-.course-banner-text {
-  position: absolute;
-  inset: 0 45% 0 max(20px, calc((100% - 1280px) / 2));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  color: #222;
-}
-.course-banner-text strong {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
+/* 공개 화면. 바탕은 벽, 종이(poster)만 흰색이다. */
+.sem {
+  background: var(--wall);
+  color: var(--foreground);
+  min-height: 100dvh;
   word-break: keep-all;
 }
-.course-categories {
+.sem-wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 40px;
+}
+.sem-num {
+  font-family: var(--font-narrow);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 0.8;
+}
+.sem-h1,
+.sem-h2 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+.sem-h1 {
+  font-size: clamp(40px, 5.6vw, 84px);
+}
+.sem-h2 {
+  font-size: clamp(28px, 3.4vw, 50px);
+}
+.sem-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.sem-link:hover {
+  text-decoration-thickness: 2px;
+}
+.sem-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding-inline: 28px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: background-color 150ms;
+}
+.sem-btn:hover {
+  background: #000;
+}
+.sem-btn[data-point] {
+  background: var(--point);
+  color: var(--point-ink);
+}
+.sem-btn[data-point]:hover {
+  background: #ff6b2e;
+}
+.sem-btn[data-line] {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.sem-btn[data-line]:hover {
+  background: rgb(23 24 26 / 0.07);
+}
+.sem-btn:disabled {
+  opacity: 0.4;
+}
+.sem :is(a, button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sem :is(input:not([type="checkbox"]), textarea) {
+  min-height: 48px;
+  background: #f4f5f5;
+}
+
+/* 위쪽 막대 */
+.sem-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+  padding-inline: 40px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sem-header nav {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 18px max(20px, calc((100% - 1280px) / 2));
-  border-bottom: 1px solid var(--border);
+  gap: 28px;
+}
+.sem-header nav:last-child {
+  justify-content: flex-end;
+}
+.sem-header nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+}
+.sem-header nav a[aria-current] {
+  box-shadow: inset 0 -1px 0 var(--ink);
+}
+.sem-wordmark {
+  /* 넓은 자간 때문에 오른쪽으로 치우치지 않게 마지막 글자 뒤 간격만큼 민다. */
+  padding: 14px 0 14px 0.62em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.62em;
+}
+.sem-tabs {
+  display: none;
+}
+
+/* 첫 화면 벽. 칸 하나가 포스터 한 장(2:3)이고 가운데 칸은 비어 있다. */
+.wall {
+  --w: 20.8vw;
+  --gap: 2vw;
+  position: relative;
+  height: max(calc(100svh - 128px), calc(var(--w) * 1.5 + 64px));
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+.wall > picture,
+.wall > picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wall-grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(5, var(--w));
+  grid-auto-rows: calc(var(--w) * 1.5);
+  gap: var(--gap);
+  transform: translate(-50%, -50%);
+}
+.wall-poster {
+  position: relative;
+  box-shadow:
+    0 0 1px rgb(0 0 0 / 0.35),
+    0 2px 3px rgb(0 0 0 / 0.16),
+    0 14px 22px -12px rgb(0 0 0 / 0.42);
+}
+.wall-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wall-poster img[data-new] {
+  animation: wall-hang 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes wall-hang {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-1.2deg) scale(1.03);
+  }
+}
+/* 창에서 들어온 빛을 포스터 위에도 얹는다. */
+.wall > picture.wall-light {
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.wall-light img {
+  /* 벽의 작은 구멍과 이음새가 종이에 비치지 않게 흐려서 빛만 남긴다. */
+  filter: blur(12px) brightness(1.34) contrast(1.45);
+  transform: scale(1.04);
+}
+.wall-blank {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: var(--w);
+  height: calc(var(--w) * 1.5);
+  transform: translate(-50%, -50%);
+}
+.wall-blank .sem-num {
+  font-size: calc(var(--w) * var(--fit, 0.8));
+  margin-left: -0.04em;
+}
+.wall-blank .sem-btn {
+  width: 100%;
+  min-height: 56px;
+  margin-top: auto;
+  font-size: 17px;
+}
+/* 떼어 낸 포스터의 테이프 자국 */
+.wall-tape {
+  position: absolute;
+  width: 34px;
+  height: 13px;
+  background: rgb(255 255 255 / 0.42);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
+}
+.wall-foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  min-height: 64px;
+  padding-inline: 40px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* 시간표 */
+.tt-row {
+  display: grid;
+  grid-template-columns: 56px 190px minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  padding-block: 24px;
+  border-top: 1px solid var(--line-strong);
+}
+.tt-row[data-past] {
+  color: var(--ink-muted);
+}
+.tt-date {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.tt-date .sem-num {
+  font-size: 50px;
+}
+.tt-swap {
+  animation: tt-swap 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes tt-swap {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.sem-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.sem-choice button {
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-muted);
   white-space: nowrap;
 }
-.course-categories a {
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--muted);
+.sem-choice button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
 }
-.course-section {
-  width: 100%;
-  max-width: 1320px;
-  margin: auto;
-  padding: 32px 20px;
+.sem-prose {
+  max-width: 38em;
+  font-size: 17px;
+  line-height: 1.75;
 }
-.course-section > h2 {
-  margin-bottom: 24px;
-  font-size: 24px;
-  font-weight: 650;
+.sem-footer {
+  margin-top: 140px;
+  padding-block: 40px 48px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-soft);
 }
-.course-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px 20px;
+
+/* 화면 끝까지 이어지는 가로 줄. 첫 칸은 본문 왼쪽 줄에 맞춘다. */
+.sem-rail {
+  display: flex;
+  gap: 24px;
+  padding-inline: max(40px, calc((100% - 1360px) / 2));
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.sem-applybar {
+  position: fixed;
+  inset: auto 0 calc(60px + env(safe-area-inset-bottom));
+  z-index: var(--z-appbar);
+  padding: 10px 20px;
+  background: var(--wall);
+  border-top: 1px solid var(--line-strong);
+}
+
+/* 기반 화면(공지, 주문, 로그인)이 함께 쓰는 이름 */
 .course-narrow {
-  max-width: 460px;
+  max-width: 480px;
   margin: auto;
-  padding: 40px 24px;
+  padding: 72px 24px 120px;
 }
 .course-title {
   margin-bottom: 28px;
-  font-size: 28px;
-  font-weight: 650;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
-.course-footer {
-  max-width: 1320px;
-  margin: 32px auto 0;
-  padding: 28px 20px 40px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--muted-foreground);
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 28px;
 }
-@media (max-width: 768px) {
-  .course-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 20px;
+
+@media (max-width: 900px) {
+  .wall {
+    --w: 34vw;
+    --gap: 3vw;
   }
-  .course-header nav {
-    width: 100%;
-    gap: 18px;
+  .tt-row {
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 6px 20px;
+    padding-block: 20px;
+  }
+  .tt-row > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+  .tt-row > .tt-week {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .tt-row > .tt-date {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 30px;
+  }
+  .tt-row > .tt-title {
+    grid-row: 1;
+  }
+}
+@media (max-width: 767px) {
+  .sem-wrap {
+    padding-inline: 20px;
+  }
+  .sem-header {
+    height: 52px;
+    padding-inline: 20px;
+  }
+  .sem-header nav {
+    display: none;
+  }
+  .sem-wordmark {
+    grid-column: 2;
+  }
+  .wall {
+    --w: 60vw;
+    --gap: 4vw;
+    height: max(calc(100svh - 52px - 56px - 60px), calc(var(--w) * 1.5 + 48px));
+  }
+  .wall-blank .sem-btn {
+    min-height: 50px;
+    font-size: 16px;
+  }
+  .wall-tape {
+    width: 26px;
+    height: 10px;
+  }
+  .wall-foot {
+    min-height: 56px;
+    padding-inline: 20px 8px;
+    font-size: 14px;
+  }
+  .sem-rail {
+    gap: 14px;
+    padding-inline: 20px;
+  }
+  main:has(~ .sem-applybar) ~ .sem-footer {
+    padding-bottom: 180px;
+  }
+  .sem-choice {
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tt-row {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 6px 16px;
+  }
+  .tt-date .sem-num {
+    font-size: 44px;
   }
   .course-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 12px;
+    gap: 32px 12px;
   }
-  .course-section {
-    padding: 24px 16px;
+  .sem-footer {
+    margin-top: 96px;
+    padding-bottom: 104px;
   }
-  .course-banner[data-titled] img {
-    height: 190px;
+  /* 휴대폰 아래 탭. 아이콘 없이 글자만 두고 지금 화면에 점을 찍는다. */
+  .sem-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-appbar);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #f7f8f8;
+    border-top: 1px solid var(--line-strong);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
   }
-  .course-banner-text {
-    position: static;
-    padding: 24px 20px 4px;
-    gap: 6px;
+  .sem-tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 59px;
   }
-  .course-banner-text strong {
-    font-size: 24px;
+  .sem-tabs a[aria-current] {
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: inset 0 2px 0 var(--ink);
   }
-  .course-categories {
-    padding: 14px 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-poster img[data-new],
+  .tt-swap {
+    animation: none;
   }
 }

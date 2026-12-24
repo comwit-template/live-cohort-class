@@ -12,6 +12,7 @@ import {
   type NoticeView,
   type ProductView,
   type SectionView,
+  type WorkView,
 } from "@/lib/course";
 import type { ImageAsset } from "@/lib/image";
 import type { SampleLesson } from "./items";
@@ -23,10 +24,11 @@ import {
   notices as noticeItems,
   pictureSizes,
   teachers,
+  works as workItems,
 } from "./items";
 
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1280, 720];
+  const [width, height] = pictureSizes[file] ?? [1536, 1024];
   return { url: `/sample/${file}`, width, height };
 }
 function pricing(price: number, sale?: number) {
@@ -81,6 +83,8 @@ const courses: CourseView[] = items.map((item) => {
     id: `${item.id}-${s + 1}`,
     title: section.title,
     position: s,
+    assignment: section.assignment,
+    supplies: section.supplies,
     durationSeconds: total(section.lessons),
     durationLabel: formatDuration(total(section.lessons)),
     lessons: section.lessons.map((lesson, l) => ({
@@ -107,6 +111,13 @@ const courses: CourseView[] = items.map((item) => {
     summary: item.summary,
     description: item.description,
     thumbnail: picture(item.image),
+    scene: picture(item.scene),
+    refundPolicy: item.refundPolicy,
+    format: "cohort",
+    liveMinutes: item.liveMinutes,
+    weekCount: sections.length,
+    // 기수는 오늘을 기준으로 세므로 API 가 부를 때 채운다(cohorts.ts).
+    cohorts: [],
     categoryId: item.category,
     categoryName: categories.find((c) => c.id === item.category)?.name ?? null,
     instructorId: item.teacher,
@@ -165,13 +176,25 @@ const banners: BannerView[] = bannerItems.map((banner, position) => ({
   text: banner.text,
   color: banner.color,
   image: picture(banner.image),
-  linkUrl: banner.course ? `/courses/${banner.course}` : "/courses",
+  mobileImage: banner.mobileImage ? picture(banner.mobileImage) : null,
+  linkUrl: banner.link,
   position,
   active: true,
   startsLabel: null,
   endsLabel: null,
   startsAt: null,
   endsAt: null,
+}));
+const works: WorkView[] = workItems.map((work, position) => ({
+  id: work.image.replace(".webp", ""),
+  title: work.title,
+  image: picture(work.image),
+  caption: "",
+  courseId: work.course,
+  courseTitle:
+    courses.find((course) => course.id === work.course)?.title ?? null,
+  position,
+  visible: true,
 }));
 const notices: NoticeView[] = noticeItems.map((notice, index) => ({
   id: `notice-${index + 1}`,
@@ -186,12 +209,15 @@ export const sampleData = {
   courses,
   products,
   banners,
+  works,
   notices,
 };
 
 /** 목록에 나가는 요약. 상세 전용 칸은 뺀다. */
 export function courseSummary({
   description: _description,
+  scene: _scene,
+  refundPolicy: _refundPolicy,
   instructor: _instructor,
   sections: _sections,
   enrollment: _enrollment,

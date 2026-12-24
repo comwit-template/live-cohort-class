@@ -20,6 +20,7 @@ export type DomainActions = {
   close(): void;
   setDraft(draft: BannerDraft): void;
   setImage(image: ImageAsset | null): void;
+  setMobileImage(image: ImageAsset | null): void;
   save(): Promise<void>;
   toggleActive(banner: BannerView): Promise<void>;
   remove(id: string): Promise<void>;

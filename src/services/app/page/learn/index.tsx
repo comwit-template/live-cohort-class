@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEnrollments } from "@/services/app/state/enrollments";
 import { sampleCourse } from "@/lib/course-mode";
-import { siteText, courseText } from "@/lib/ui-text";
+import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import {
   Select,
@@ -20,6 +20,7 @@ import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
 import { sectionMarkdown } from "@/lib/markdown-content";
 import { QnaPanel } from "./qna-panel";
 import { ReviewForm } from "./review-form";
+import { cn } from "@/lib/utils/cn";
 import { LearnSkeleton } from "./skeleton";
 
 export { LearnSkeleton } from "./skeleton";
@@ -127,58 +128,57 @@ export default function Learn({
 
   if (enrollments.player.isError)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">{siteText.pages["learn"]}</h1>
-        <p className="mt-8 text-body text-destructive">
-          {enrollments.player.error}{" "}
-          <Link href="/login" className="underline">
-            {siteText.pages["login"]}
-          </Link>{" "}
-          <Link href={`/courses/${courseId}`} className="underline">
-            {siteText.pages["course-detail"]}
+      <main className="sem-wrap pt-12 pb-32 md:pt-24">
+        <h1 className="sem-h2 text-balance">{siteText.pages["learn"]}</h1>
+        <p className="sem-prose mt-5">{enrollments.player.error}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href={`/courses/${courseId}`} className="sem-btn">
+            과정 보기
           </Link>
-        </p>
+          {sampleCourse ? null : (
+            <Link href="/login" className="sem-btn" data-line>
+              {siteText.pages["login"]}
+            </Link>
+          )}
+        </div>
       </main>
     );
   if (enrollments.player.isLoading || !player) return <LearnSkeleton />;
 
+  const sectionIndex = player.sections.findIndex(
+    (section) => section.id === lesson?.sectionId,
+  );
+  const section = player.sections[sectionIndex] ?? null;
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-8">
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["learn"]} ·{" "}
-        <Link href={`/courses/${player.course.id}`} className="underline">
-          {player.course.title}
+    <main className="sem-wrap pt-8 pb-28 md:pt-14">
+      <div className="flex flex-wrap items-center justify-between gap-x-8">
+        <Link href="/account/courses" className="sem-link">
+          {siteText.pages["my-courses"]}
         </Link>
-      </p>
-      <p className="mt-1 text-body">
-        진도 {player.progressPercent}% ({player.completedLessons}/{player.lessonCount})
-        {player.certificateId ? (
-          <Link
-            href={`/account/certificates/${player.certificateId}`}
-            className="ml-3 underline"
-          >
-            {siteText.pages["certificate"]}
-          </Link>
-        ) : null}
-      </p>
+        <p className="text-label">
+          {player.course.title} {player.completedLessons}/{player.lessonCount} 마침
+          {player.certificateId ? (
+            <Link
+              href={`/account/certificates/${player.certificateId}`}
+              className="sem-link ml-4"
+            >
+              {siteText.pages["certificate"]}
+            </Link>
+          ) : null}
+        </p>
+      </div>
       {enrollments.error ? (
         <p className="mt-1 text-body-sm text-destructive">{enrollments.error}</p>
       ) : null}
 
-      <div className="mt-6 grid gap-8 md:grid-cols-[280px_minmax(0,1fr)]">
-        <aside>
-          <LessonList
-            courseId={courseId}
-            sections={player.sections}
-            progress={player.progress}
-            currentId={currentId}
-          />
-        </aside>
-
-        <section className="flex min-w-0 flex-col gap-4">
-          {lesson ? (
-            <>
-              <h1 className="text-display-sm text-balance">{lesson.title}</h1>
+      {lesson && section ? (
+        <div className="mt-4 grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            <h1 className="sem-h2 flex flex-wrap items-baseline gap-x-4">
+              <span className="sem-num text-[1.5em]">{sectionIndex + 1}</span>
+              {section.title}
+            </h1>
+            <div className="mt-6">
               {lesson.video ? (
                 <LessonPlayer
                   key={lesson.id}
@@ -190,15 +190,17 @@ export default function Learn({
                   onEnded={onEnded}
                 />
               ) : (
-                <p className="flex aspect-video w-full items-center justify-center rounded-card bg-muted text-body-sm text-muted-foreground">
+                <p className="flex aspect-video w-full items-end bg-[#17181a] p-6 text-[17px] text-white md:p-10 md:text-[20px]">
                   {sampleCourse
-                    ? "견본 레슨이에요. 영상은 관리자에서 주소를 넣으면 여기에 나와요."
-                    : "이 레슨에는 영상이 없습니다."}
+                    ? "라이브가 끝나면 다시 보기가 여기에 올라와요."
+                    : "아직 올라온 다시 보기가 없어요."}
                 </p>
               )}
-              <div className="flex flex-wrap items-center gap-2">
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {lesson.video ? (
                 <Select value={rate} onValueChange={setRate}>
-                  <SelectTrigger size="sm">
+                  <SelectTrigger aria-label="재생 속도">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -209,54 +211,67 @@ export default function Learn({
                     ))}
                   </SelectContent>
                 </Select>
-                {!lesson.video ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={entry?.completed}
-                    onClick={() => onEnded(0)}
-                  >
-                    {entry?.completed ? "완료함" : "완료로 표시"}
-                  </Button>
-                ) : null}
-                <span className="grow" />
-                {previous ? (
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={`/learn/${courseId}/${previous.id}`}>이전 레슨</Link>
-                  </Button>
-                ) : (
-                  <Button type="button" variant="outline" size="sm" disabled>
-                    이전 레슨
-                  </Button>
-                )}
-                {next ? (
-                  <Button asChild size="sm">
-                    <Link href={`/learn/${courseId}/${next.id}`}>다음 레슨</Link>
-                  </Button>
-                ) : (
-                  <Button type="button" size="sm" disabled>
-                    다음 레슨
-                  </Button>
-                )}
-              </div>
-              {lesson.content ? (
-                <MarkdownViewer
-                  value={lesson.content}
-                  className={sectionMarkdown}
-                />
+              ) : (
+                <Button
+                  variant="plain"
+                  size="none"
+                  className="sem-btn"
+                  disabled={entry?.completed}
+                  onClick={() => onEnded(0)}
+                >
+                  {entry?.completed ? "이번 주를 마쳤어요" : "이번 주 마치기"}
+                </Button>
+              )}
+              <span className="grow" />
+              {previous ? (
+                <Link href={`/learn/${courseId}/${previous.id}`} className="sem-link px-2">
+                  이전
+                </Link>
               ) : null}
-            </>
-          ) : (
-            <p className="text-body text-muted-foreground">
-              아직 레슨이 없는 강의입니다.
-            </p>
-          )}
+              {next ? (
+                <Link href={`/learn/${courseId}/${next.id}`} className="sem-link px-2">
+                  다음
+                </Link>
+              ) : null}
+            </div>
 
-          <QnaPanel courseId={courseId} lessonId={lesson?.id ?? null} />
-          <ReviewForm courseId={courseId} />
-        </section>
-      </div>
+            <dl className="mt-10 grid grid-cols-[64px_1fr] gap-x-4 gap-y-3 border-t border-[color:var(--line-strong)] pt-6 text-[17px] leading-relaxed">
+              {section.assignment ? (
+                <>
+                  <dt className="font-semibold">과제</dt>
+                  <dd>{section.assignment}</dd>
+                </>
+              ) : null}
+              {section.supplies ? (
+                <>
+                  <dt className="font-semibold">준비물</dt>
+                  <dd>{section.supplies}</dd>
+                </>
+              ) : null}
+            </dl>
+            {lesson.content ? (
+              <MarkdownViewer
+                value={lesson.content}
+                className={cn("mt-6 max-w-[38em] text-[17px] leading-[1.75]", sectionMarkdown)}
+              />
+            ) : null}
+            <div className="mt-20 space-y-20">
+              <QnaPanel courseId={courseId} lessonId={lesson.id} />
+              <ReviewForm courseId={courseId} />
+            </div>
+          </div>
+          <aside>
+            <LessonList
+              courseId={courseId}
+              sections={player.sections}
+              progress={player.progress}
+              currentId={currentId}
+            />
+          </aside>
+        </div>
+      ) : (
+        <p className="mt-10 text-body">아직 올라온 자료가 없어요.</p>
+      )}
     </main>
   );
 }

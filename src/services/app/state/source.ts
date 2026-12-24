@@ -5,6 +5,7 @@ import { content as liveContent } from "@/services/app/api/content";
 import { enrollments as liveEnrollments } from "@/services/app/api/enrollments";
 import { orders as liveOrders } from "@/services/app/api/orders";
 import { purchases as livePurchases } from "@/services/app/api/purchases";
+import { semester as liveSemester } from "@/services/app/api/semester";
 import { user as liveUser } from "@/services/app/api/user";
 import {
   sampleCatalog,
@@ -14,6 +15,7 @@ import {
   sampleEnrollments,
   sampleOrders,
   samplePurchases,
+  sampleSemester,
   sampleUser,
 } from "@/lib/sample-course";
 import { sampleCourse } from "@/lib/course-mode";
@@ -29,4 +31,5 @@ export const content = sampleCourse ? sampleContent : liveContent;
 export const enrollments = sampleCourse ? sampleEnrollments : liveEnrollments;
 export const orders = sampleCourse ? sampleOrders : liveOrders;
 export const purchases = sampleCourse ? samplePurchases : livePurchases;
+export const semester = sampleCourse ? sampleSemester : liveSemester;
 export const user = sampleCourse ? sampleUser : liveUser;

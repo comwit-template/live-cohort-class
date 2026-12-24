@@ -5,6 +5,7 @@ import type { BannerDraft, DomainState } from "./types";
 export const freshDraft = (): BannerDraft => ({
   title: "",
   image: null,
+  mobileImage: null,
   linkUrl: "",
   headline: "",
   text: "",

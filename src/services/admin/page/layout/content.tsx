@@ -14,11 +14,14 @@ import {
   Star,
   MessageCircleQuestion,
   Megaphone,
+  CalendarRange,
+  Frame,
   Image as ImageIcon,
   Settings,
 } from "lucide-react";
 
 import { adminRoutes } from "@/lib/admin-routes";
+import { siteInfo } from "@/lib/site-info";
 import { useAdminUser } from "@/services/admin/state/user";
 import { AdminShell, type AdminNavGroup } from "@/services/admin/_components";
 
@@ -26,10 +29,11 @@ import { AdminShell, type AdminNavGroup } from "@/services/admin/_components";
 //   { label: '운영', items: [{ label, href, icon }, ...] }, { label: '설정', items: [...] }
 const navGroups: AdminNavGroup[] = [
   {
-    label: "강의",
+    label: "학교",
     items: [
       { label: "대시보드", href: adminRoutes.dashboard, icon: LayoutDashboard },
-      { label: "강의", href: adminRoutes.courses, icon: BookOpen },
+      { label: "과정", href: adminRoutes.courses, icon: BookOpen },
+      { label: "기수", href: adminRoutes.cohorts, icon: CalendarRange },
       { label: "디지털 상품", href: adminRoutes.products, icon: FileDown },
       { label: "수강생", href: adminRoutes.students, icon: GraduationCap },
       { label: "리드", href: adminRoutes.leads, icon: Contact },
@@ -54,6 +58,7 @@ const navGroups: AdminNavGroup[] = [
     label: "콘텐츠",
     items: [
       { label: "공지", href: adminRoutes.notices, icon: Megaphone },
+      { label: "학생 작업", href: adminRoutes.works, icon: Frame },
       { label: "배너", href: adminRoutes.banners, icon: ImageIcon },
     ],
   },
@@ -68,9 +73,9 @@ const navGroups: AdminNavGroup[] = [
 
 const adminBrand = (
   <span className="flex items-center gap-1.5">
-    <GraduationCap className="size-7 text-primary" />
-    <span className="text-title-md leading-none font-bold text-foreground">
-      Course Admin
+    <span aria-hidden="true" className="size-2 rounded-full bg-point" />
+    <span className="text-caption leading-none font-semibold tracking-[0.3em] text-foreground">
+      {siteInfo.name}
     </span>
   </span>
 );

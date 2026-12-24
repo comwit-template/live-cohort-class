@@ -1,10 +1,12 @@
 import "server-only";
 import { atomic, type AddStatement } from "./atomic";
-import { and, count, desc, eq, isNull, like, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import {
   appAuthUser,
   certificates,
+  cohorts,
+  cohortWaits,
   courses,
   enrollments,
   instructors,
@@ -39,6 +41,7 @@ export type EnrollmentRow = typeof enrollments.$inferSelect & {
   >;
   user: Pick<typeof appAuthUser.$inferSelect, "id" | "email" | "name">;
   certificateId: string | null;
+  cohortName: string | null;
 };
 
 const enrollmentSelect = {
@@ -52,6 +55,7 @@ const enrollmentSelect = {
   },
   user: { id: appAuthUser.id, email: appAuthUser.email, name: appAuthUser.name },
   certificateId: certificates.id,
+  cohortName: cohorts.name,
 } as const;
 const shape = (
   rows: {
@@ -59,6 +63,7 @@ const shape = (
     course: EnrollmentRow["course"];
     user: EnrollmentRow["user"];
     certificateId: string | null;
+    cohortName: string | null;
   }[],
 ): EnrollmentRow[] =>
   rows.map((r) => ({
@@ -66,6 +71,7 @@ const shape = (
     course: r.course,
     user: r.user,
     certificateId: r.certificateId,
+    cohortName: r.cohortName,
   }));
 
 /**
@@ -79,11 +85,27 @@ export async function enroll(
     courseId: string;
     userId: string;
     source: "order" | "free" | "manual";
+    /** 기수제 과정이면 자리를 쓰는 기수. 자리가 있는지는 부르는 쪽이 먼저 확인한다(cohorts.ensureSeat). */
+    cohortId?: string | null;
     orderId?: string | null;
     grantedBy?: string | null;
     expiresAt?: Date | null;
   },
 ) {
+  const cohortId = input.cohortId ?? null;
+  if (cohortId)
+    add(
+      tx
+        .update(cohortWaits)
+        .set({ status: "enrolled", offerExpiresAt: null, ...updated() })
+        .where(
+          and(
+            eq(cohortWaits.cohortId, cohortId),
+            eq(cohortWaits.userId, input.userId),
+            inArray(cohortWaits.status, ["waiting", "offered"]),
+          ),
+        ),
+    );
   const [existing] = await tx
     .select()
     .from(enrollments)
@@ -101,6 +123,7 @@ export async function enroll(
         .set({
           status: "active",
           source: input.source,
+          cohortId,
           orderId: input.orderId ?? existing.orderId,
           grantedBy: input.grantedBy ?? null,
           expiresAt: input.expiresAt ?? null,
@@ -117,6 +140,7 @@ export async function enroll(
       id,
       courseId: input.courseId,
       userId: input.userId,
+      cohortId,
       orderId: input.orderId ?? null,
       source: input.source,
       grantedBy: input.grantedBy ?? null,
@@ -178,6 +202,7 @@ export async function findAll(filter: EnrollmentFilter, pageable: PageRequest) {
       .innerJoin(courses, eq(courses.id, enrollments.courseId))
       .innerJoin(appAuthUser, eq(appAuthUser.id, enrollments.userId))
       .leftJoin(certificates, eq(certificates.enrollmentId, enrollments.id))
+      .leftJoin(cohorts, eq(cohorts.id, enrollments.cohortId))
       .where(where);
   const rows = await base()
     .orderBy(desc(enrollments.createdAt), desc(enrollments.id))
@@ -205,6 +230,7 @@ export async function findByUser(userId: string, pageable: PageRequest) {
     .innerJoin(courses, eq(courses.id, enrollments.courseId))
     .innerJoin(appAuthUser, eq(appAuthUser.id, enrollments.userId))
     .leftJoin(certificates, eq(certificates.enrollmentId, enrollments.id))
+      .leftJoin(cohorts, eq(cohorts.id, enrollments.cohortId))
     .where(where)
     .orderBy(desc(enrollments.updatedAt))
     .limit(pageable.limit)
@@ -224,6 +250,7 @@ export async function findById(id: string) {
     .innerJoin(courses, eq(courses.id, enrollments.courseId))
     .innerJoin(appAuthUser, eq(appAuthUser.id, enrollments.userId))
     .leftJoin(certificates, eq(certificates.enrollmentId, enrollments.id))
+      .leftJoin(cohorts, eq(cohorts.id, enrollments.cohortId))
     .where(and(eq(enrollments.id, id), isNull(enrollments.deletedAt)));
   ensure(row, "수강 정보를 찾을 수 없습니다.", "NOT_FOUND");
   return shape([row])[0];
@@ -254,12 +281,26 @@ export async function grant(input: GrantInput, actorId: string) {
       .where(eq(appAuthUser.email, input.email));
     ensure(user, "해당 이메일로 가입한 회원이 없습니다.");
     const [course] = await tx
-      .select({ id: courses.id })
+      .select({ id: courses.id, format: courses.format })
       .from(courses)
       .where(and(eq(courses.id, input.courseId), isNull(courses.deletedAt)));
     ensure(course, "강의를 찾을 수 없습니다.");
+    // 운영자가 주는 자리는 정원과 모집 기간을 따지지 않지만, 기수는 있어야 시간표가 열린다.
+    ensure(
+      course.format !== "cohort" || input.cohortId,
+      "기수를 골라주세요.",
+      "COHORT_REQUIRED",
+    );
+    if (input.cohortId) {
+      const [cohort] = await tx
+        .select({ courseId: cohorts.courseId })
+        .from(cohorts)
+        .where(and(eq(cohorts.id, input.cohortId), isNull(cohorts.deletedAt)));
+      ensure(cohort?.courseId === course.id, "이 강의의 기수를 골라주세요.");
+    }
     const id = await enroll(tx, add, {
       courseId: input.courseId,
+      cohortId: input.cohortId,
       userId: user.id,
       source: "manual",
       grantedBy: actorId,

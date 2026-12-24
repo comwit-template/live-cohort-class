@@ -2,17 +2,16 @@
 
 import { Skeleton } from "@/lib/components/ui/skeleton";
 
-/** 목록 Suspense 경계의 fallback. MyCourseList 와 같은 자리·크기로 그린다. 순수 UI(page.ai.md). */
+/** 내 학기 Suspense 경계의 fallback. 순수 UI(page.ai.md). */
 export function MyCourseListSkeleton() {
   return (
-    <ul aria-busy="true" className="mt-8 flex flex-col gap-4">
-      {Array.from({ length: 4 }, (_, index) => (
-        <li key={index}>
-          <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="mt-1 h-4 w-1/2" />
-          <Skeleton className="mt-2 h-4 w-20" />
-        </li>
-      ))}
-    </ul>
+    <div aria-busy="true">
+      <Skeleton className="h-7 w-60" />
+      <div className="mt-10 grid gap-14 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <Skeleton className="h-60 w-full" />
+        <Skeleton className="h-60 w-full" />
+      </div>
+      <Skeleton className="mt-14 h-80 w-full" />
+    </div>
   );
 }

@@ -168,7 +168,7 @@ export const uiText = {
 export const courseText = {
   free: "무료",
   noPrice: "미등록",
-  courses: "강의",
+  courses: "과정",
   products: "디지털 상품",
   students: "수강생",
   leads: "리드",
@@ -189,7 +189,7 @@ export const courseText = {
   close: "닫기",
   edit: "수정",
   details: "상세 보기",
-  addCourse: "강의 등록",
+  addCourse: "과정 등록",
   loading: "불러오는 중입니다",
   retry: "다시 시도",
   empty: "표시할 항목이 없습니다.",
@@ -197,7 +197,7 @@ export const courseText = {
 
 export const adminText = {
   reference: "원문 보기",
-  courseAddress: "강의 주소",
+  courseAddress: "과정 주소",
   noRefund: "—",
 } as const;
 
@@ -205,18 +205,18 @@ export const adminText = {
 export const siteText = {
   pages: {
     home: "홈",
-    courses: "강의 목록",
-    "course-detail": "강의 상세",
+    courses: "과정",
+    "course-detail": "과정",
     products: "자료·전자책",
     "product-detail": "상품 상세",
     "my-products": "내 자료",
     checkout: "수강 신청",
     "checkout-result": "결제 결과",
-    learn: "강의실",
+    learn: "교실",
     login: "로그인",
     signup: "회원가입",
     account: "마이페이지",
-    "my-courses": "내 강의실",
+    "my-courses": "내 학기",
     orders: "결제 내역",
     "order-detail": "결제 상세",
     certificate: "수료증",

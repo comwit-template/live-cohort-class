@@ -8,6 +8,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { id, timestamps } from "./shared-schema";
+import { courses } from "./catalog-schema";
 
 // ── 공지·배너 ────────────────────────────────────────────────────
 export const notices = sqliteTable(
@@ -33,6 +34,8 @@ export const banners = sqliteTable(
     id: id(),
     title: text("title").notNull(),
     image: text("image").notNull(),
+    /** 휴대폰에서 쓰는 세로 사진. 비우면 image 를 쓴다. */
+    mobileImage: text("mobile_image"),
     linkUrl: text("link_url").notNull().default(""),
     /** 사진 위에 얹는 문구. 제목을 비우면 사진만 나온다(글자가 들어간 사진). */
     headline: text("headline").notNull().default(""),
@@ -46,4 +49,21 @@ export const banners = sqliteTable(
     ...timestamps(),
   },
   (t) => [index("banners_list_idx").on(t.deletedAt, t.active, t.position)],
+);
+
+/** 학생 작업. 첫 화면 벽과 작업 화면에 순서대로 붙는다. */
+export const works = sqliteTable(
+  "works",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    courseId: text("course_id").references(() => courses.id),
+    image: text("image").notNull(),
+    /** 작업한 사람이나 짧은 설명. 비우면 나오지 않는다. */
+    caption: text("caption").notNull().default(""),
+    position: integer("position").notNull().default(0),
+    visible: integer("visible", { mode: "boolean" }).notNull().default(true),
+    ...timestamps(),
+  },
+  (t) => [index("works_list_idx").on(t.deletedAt, t.visible, t.position)],
 );

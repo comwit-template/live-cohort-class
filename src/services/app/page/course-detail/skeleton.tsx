@@ -8,22 +8,16 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
  */
 export function CourseDetailSkeleton() {
   return (
-    <main
-      aria-busy="true"
-      className="mx-auto w-full max-w-5xl px-6 py-16"
-    >
-      <Skeleton className="h-4 w-20" />
-      <Skeleton className="mt-3 h-8 w-3/4" />
-      <Skeleton className="mt-3 h-6 w-28" />
-      <div className="mt-8 space-y-2">
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-11/12" />
-        <Skeleton className="h-4 w-2/3" />
-      </div>
-      <div className="mt-8 space-y-2">
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-full" />
+    <main aria-busy="true" className="sem-wrap pt-10 md:pt-20">
+      <Skeleton className="h-16 w-2/3" />
+      <Skeleton className="mt-6 h-6 w-1/2" />
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
+        <Skeleton className="aspect-[3/2] w-full" />
+        <div className="space-y-5">
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-28 w-3/4" />
+          <Skeleton className="h-32 w-full" />
+        </div>
       </div>
     </main>
   );
@@ -34,7 +28,7 @@ export function CourseDetailSkeleton() {
  * 시드로 이미 그린 제목·가격 등은 그대로 두고, 응답이 오면 같은 자리에 실제 섹션이 들어간다.
  */
 export function CourseActionBones() {
-  return <Skeleton aria-hidden className="h-9 w-36" />;
+  return <Skeleton aria-hidden className="h-[52px] w-full" />;
 }
 
 export function CourseSectionBones({ lines = 3 }: { lines?: number }) {

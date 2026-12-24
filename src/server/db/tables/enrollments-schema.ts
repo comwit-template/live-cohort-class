@@ -23,6 +23,8 @@ export const enrollments = sqliteTable(
       .notNull()
       .references(() => appAuthUser.id),
     orderId: text("order_id"),
+    /** 기수제 과정의 기수. cohorts 가 이 표를 참조하지 않으므로 순환을 피해 값만 둔다. */
+    cohortId: text("cohort_id"),
     source: text("source", { enum: ["order", "free", "manual"] }).notNull(),
     status: text("status", { enum: ["active", "revoked", "expired"] })
       .notNull()
@@ -41,6 +43,7 @@ export const enrollments = sqliteTable(
     index("enrollments_user_idx").on(t.userId, t.status, t.updatedAt),
     index("enrollments_course_idx").on(t.courseId, t.status, t.createdAt),
     index("enrollments_order_idx").on(t.orderId),
+    index("enrollments_cohort_idx").on(t.cohortId, t.status),
     check(
       "enrollments_progress_check",
       sql`${t.progressPercent} BETWEEN 0 AND 100 AND ${t.completedLessons} >= 0`,

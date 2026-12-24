@@ -25,8 +25,8 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
 
   if (detail.isError)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">
+      <main className="sem-wrap pt-12 pb-32 md:pt-24">
+        <h1 className="sem-h2 text-balance">
           {siteText.pages["order-detail"]}
         </h1>
         <p className="mt-8 text-body text-destructive">
@@ -39,8 +39,8 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     );
   if (!order)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">
+      <main className="sem-wrap pt-12 pb-32 md:pt-24">
+        <h1 className="sem-h2 text-balance">
           {siteText.pages["order-detail"]}
         </h1>
         <p className="mt-8 text-body text-muted-foreground">{courseText.empty}</p>
@@ -48,12 +48,12 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     );
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="sem-wrap pt-12 pb-32 md:pt-24">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["order-detail"]} · {order.displayNumber} ·{" "}
         {order.itemTypeLabel}
       </p>
-      <h1 className="mt-2 text-display-sm text-balance">{order.itemTitle}</h1>
+      <h1 className="mt-2 sem-h2 text-balance">{order.itemTitle}</h1>
       <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
         <dt className="text-muted-foreground">상태</dt>
         <dd>{order.statusLabel} · {order.paymentLabel}</dd>

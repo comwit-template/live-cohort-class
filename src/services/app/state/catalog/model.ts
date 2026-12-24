@@ -10,6 +10,7 @@ import {
   type CourseSummary,
   type CourseView,
   type CategoryView,
+  type InstructorView,
   type ReviewView,
   type QuestionView,
   type ProductSummary,
@@ -46,6 +47,10 @@ export const domain = model<DomainState>({
   categories: query<CategoryView[]>({
     initialData: [],
     queryFn: () => api.categories(),
+  }),
+  instructors: query<InstructorView[]>({
+    initialData: [],
+    queryFn: () => api.instructors(),
   }),
   reviews: query<Pageable<ReviewView>, ReviewArgs>({
     initialData: emptyPage<ReviewView>(),

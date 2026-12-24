@@ -11,8 +11,8 @@ export { NoticeListSkeleton } from "./skeleton";
 // 라우트가 children 으로 넘기는 Suspense 경계(NoticeList, fallback NoticeListSkeleton)에 있다 — Courses 와 같은 구조.
 export default function Notices({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="sem-wrap pt-12 pb-32 md:pt-24">
+      <h1 className="sem-h1">
         {siteText.pages["notices"]}
       </h1>
       {children}

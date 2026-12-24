@@ -10,7 +10,7 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 // 직접 진입은 같은 요청에서 SSR, 카드로 들어오면 본문이 먼저 그려지고 이 섹션만 뼈대 뒤 클라에서 받는다.
 export function ReviewsSection({ courseId }: { courseId: string }) {
   return (
-    <section className="mt-10">
+    <section className="sem-wrap pt-24">
       <Suspense fallback={<ReviewsBones />}>
         <ReviewList courseId={courseId} />
       </Suspense>
@@ -27,7 +27,7 @@ function ReviewList({ courseId }: { courseId: string }) {
   const reviews = catalog.reviews;
   return (
     <>
-      <h2 className="text-title-lg">
+      <h2 className="text-[26px] font-bold tracking-[-0.04em]">
         {courseText.reviews}
         <span className="ml-2 text-body-sm text-muted-foreground">
           {reviews.data.total}
@@ -36,14 +36,11 @@ function ReviewList({ courseId }: { courseId: string }) {
       {reviews.isError ? (
         <p className="mt-2 text-body-sm text-destructive">{reviews.error}</p>
       ) : reviews.data.items.length === 0 ? (
-        <p className="mt-2 text-body-sm text-muted-foreground">
-          {courseText.empty}
+        <p className="mt-4 text-body text-soft-foreground">
+          아직 남긴 수강평이 없어요.
         </p>
       ) : (
-        <ul
-          aria-busy={reviews.isFetching}
-          className="mt-2 flex flex-col gap-3"
-        >
+        <ul aria-busy={reviews.isFetching} className="mt-2 flex flex-col gap-3">
           {reviews.data.items.map((review) => (
             <li key={review.id}>
               <p className="text-body-sm text-muted-foreground">
@@ -72,7 +69,9 @@ function ReviewList({ courseId }: { courseId: string }) {
 function ReviewsBones() {
   return (
     <div aria-busy="true">
-      <h2 className="text-title-lg">{courseText.reviews}</h2>
+      <h2 className="text-[26px] font-bold tracking-[-0.04em]">
+        {courseText.reviews}
+      </h2>
       <div className="mt-2 space-y-3">
         {Array.from({ length: 3 }, (_, index) => (
           <div key={index} className="space-y-1">

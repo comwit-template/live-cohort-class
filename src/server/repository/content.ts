@@ -2,8 +2,8 @@ import "server-only";
 import { atomic } from "./atomic";
 import { and, asc, count, desc, eq, isNull, like, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
-import { banners, notices } from "@/server/db/schema";
-import type { BannerInput, ListFilter, NoticeInput } from "@/lib/course";
+import { banners, courses, notices, works } from "@/server/db/schema";
+import type { BannerInput, ListFilter, NoticeInput, WorkInput } from "@/lib/course";
 import { verifyUploadedImage } from "./catalog";
 import { audit, ensure, offset, paginate, stamp, toDate, updated } from "./support";
 import { uuid } from "./id";
@@ -122,9 +122,11 @@ export async function saveBanner(input: BannerInput, actorId: string) {
   return atomic(async (tx, add) => {
     const id = input.id ?? uuid();
     await verifyUploadedImage(tx, input.image, "banners");
+    await verifyUploadedImage(tx, input.mobileImage, "banners");
     const data = {
       title: input.title,
       image: JSON.stringify(input.image),
+      mobileImage: input.mobileImage ? JSON.stringify(input.mobileImage) : null,
       linkUrl: input.linkUrl,
       headline: input.headline,
       text: input.text,
@@ -162,5 +164,67 @@ export async function removeBanner(id: string, actorId: string) {
         .where(eq(banners.id, id)),
     );
     add(audit(tx, actorId, "banner.removed", id));
+  });
+}
+
+// ── 학생 작업 ────────────────────────────────────────────────────
+export async function findWorks(publicOnly = false) {
+  const db = await getDb();
+  const rows = await db
+    .select({ work: works, courseTitle: courses.title })
+    .from(works)
+    .leftJoin(courses, eq(courses.id, works.courseId))
+    .where(
+      and(isNull(works.deletedAt), publicOnly ? eq(works.visible, true) : undefined),
+    )
+    .orderBy(asc(works.position), asc(works.createdAt));
+  return rows.map((row) => ({ ...row.work, courseTitle: row.courseTitle }));
+}
+export async function saveWork(input: WorkInput, actorId: string) {
+  return atomic(async (tx, add) => {
+    const id = input.id ?? uuid();
+    await verifyUploadedImage(tx, input.image, "works");
+    if (input.courseId) {
+      const [course] = await tx
+        .select({ id: courses.id })
+        .from(courses)
+        .where(and(eq(courses.id, input.courseId), isNull(courses.deletedAt)));
+      ensure(course, "유효한 과정을 선택해주세요.");
+    }
+    const data = {
+      title: input.title,
+      courseId: input.courseId,
+      image: JSON.stringify(input.image),
+      caption: input.caption,
+      position: input.position,
+      visible: input.visible,
+      ...updated(),
+    };
+    if (input.id) {
+      const rows = await tx
+        .select({ id: works.id })
+        .from(works)
+        .where(and(eq(works.id, id), isNull(works.deletedAt)));
+      ensure(rows.length, "작업을 찾을 수 없습니다.");
+      add(tx.update(works).set(data).where(eq(works.id, id)));
+    } else add(tx.insert(works).values({ id, ...stamp(), ...data }));
+    add(audit(tx, actorId, "work.saved", id));
+    return id;
+  });
+}
+export async function removeWork(id: string, actorId: string) {
+  await atomic(async (tx, add) => {
+    const rows = await tx
+      .select({ id: works.id })
+      .from(works)
+      .where(and(eq(works.id, id), isNull(works.deletedAt)));
+    ensure(rows.length, "작업을 찾을 수 없습니다.");
+    add(
+      tx
+        .update(works)
+        .set({ deletedAt: new Date(), ...updated() })
+        .where(eq(works.id, id)),
+    );
+    add(audit(tx, actorId, "work.removed", id));
   });
 }

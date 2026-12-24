@@ -5,6 +5,7 @@ import type {
   CourseSummary,
   CourseView,
   CategoryView,
+  InstructorView,
   ReviewView,
   QuestionView,
   ProductFilter,
@@ -32,6 +33,7 @@ export type DomainState = {
    */
   detail: Query<CourseView | null, string, CourseSummary>;
   categories: Query<CategoryView[]>;
+  instructors: Query<InstructorView[]>;
   reviews: Query<Pageable<ReviewView>, ReviewArgs>;
   questions: Query<Pageable<QuestionView>, QuestionArgs>;
   question: Query<QuestionView | null, string>;

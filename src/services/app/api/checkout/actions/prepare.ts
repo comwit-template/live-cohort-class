@@ -6,7 +6,9 @@ import { courseAction } from "@/server/course";
 import { orderRepository } from "@/server/repository";
 import { requireCustomer } from "@/server/auth";
 import { getPaymentConfiguration } from "@/server/payments";
-async function _prepare(request: Types.CheckoutInput): Promise<Types.CheckoutView> {
+async function _prepare(
+  request: Types.CheckoutInput,
+): Promise<Types.CheckoutView> {
   return courseAction(async () => {
     const actor = await requireCustomer();
     await orderRepository.expirePending();
@@ -16,7 +18,11 @@ async function _prepare(request: Types.CheckoutInput): Promise<Types.CheckoutVie
     );
     const itemId = order.courseId ?? order.productId ?? "";
     const continueUrl =
-      order.itemType === "course" ? `/learn/${itemId}` : "/account/products";
+      order.itemType === "product"
+        ? "/account/products"
+        : order.cohortId
+          ? "/account/courses"
+          : `/learn/${itemId}`;
     if (order.total === 0)
       return {
         id: order.id,

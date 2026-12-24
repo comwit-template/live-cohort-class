@@ -30,8 +30,10 @@ import {
   type QuoteInput,
 } from "@/lib/course";
 import { enroll, findActive } from "./enrollments";
+import { ensureSeat, findSeat } from "./cohorts";
 import * as coupons from "./coupons";
 import * as purchaseRepository from "./purchases";
+import { findBundledCourses } from "./products";
 import { record as recordLead } from "./leads";
 import {
   audit,
@@ -156,6 +158,9 @@ type Sellable = {
   price: number;
   discountPrice: number | null;
   discountEndsAt: Date | null;
+  /** 기수제 과정이면 기수를 골라야 신청할 수 있다. */
+  format: "always" | "cohort";
+  refundPolicy: string;
 };
 /** 강의·상품 공통으로 결제 대상을 읽는다. 공개 상태만. */
 export async function findSellable(
@@ -180,7 +185,14 @@ export async function findSellable(
       and(eq(products.id, id), isNull(products.deletedAt), eq(products.status, "published")),
     );
   ensure(product, "구매할 수 없는 상품입니다.", "NOT_FOUND");
-  return { itemType, ...product };
+  // 묶음으로는 기수를 고를 수 없어 정원을 지킬 수 없다.
+  const bundled = await findBundledCourses(db, id);
+  ensure(
+    bundled.every((course) => course.format !== "cohort"),
+    "기수제 과정이 든 묶음은 신청할 수 없습니다. 과정에서 기수를 골라 신청해주세요.",
+    "COHORT_REQUIRED",
+  );
+  return { itemType, ...product, format: "always", refundPolicy: "" };
 }
 async function alreadyOwned(item: Sellable, userId: string) {
   return item.itemType === "course"
@@ -208,8 +220,15 @@ export async function quote(input: QuoteInput, userId: string) {
         error instanceof CourseError ? error.message : "쿠폰을 확인해주세요.";
     }
   } else if (input.couponCode) couponError = "무료 항목에는 쿠폰을 쓸 수 없습니다.";
+  // 신청할 수 없는 까닭은 오류로 던지지 않고 화면에 알린다. 실제로 막는 것은 create 의 ensureSeat 이다.
+  const seat =
+    item.format === "cohort" && input.cohortId
+      ? await findSeat(db, { cohortId: input.cohortId, courseId: item.id, userId })
+      : null;
   return {
     item,
+    cohort: seat?.cohort ?? null,
+    blocked: item.format === "cohort" ? (seat ? seat.blocked : "기수를 골라주세요.") : null,
     listPrice,
     discount,
     couponCode,
@@ -244,6 +263,7 @@ export async function create(
       ensure(
         old.itemType === input.itemType &&
           (old.courseId ?? old.productId) === input.itemId &&
+          old.cohortId === (input.cohortId ?? null) &&
           (old.couponCode ?? null) === (input.couponCode ?? null),
         "다른 주문에 사용된 요청키입니다.",
       );
@@ -272,6 +292,18 @@ export async function create(
       "결제 대기 중인 주문이 있습니다. 결제 내역에서 취소하거나 이어서 결제해주세요.",
       "PENDING_ORDER",
     );
+    // 정원과 모집 기간. atomic 의 revision 안에서 세므로 마지막 자리를 두 사람이 함께 가져갈 수 없다.
+    const cohortId = item.format === "cohort" ? input.cohortId : null;
+    let itemTitle = item.title;
+    if (item.format === "cohort") {
+      ensure(cohortId, "기수를 골라주세요.", "COHORT_REQUIRED");
+      const cohort = await ensureSeat(tx, {
+        cohortId,
+        courseId: item.id,
+        userId: customer.id,
+      });
+      itemTitle = `${item.title} ${cohort.name}`;
+    }
     const listPrice = item.price;
     const sale = salePrice(item);
     let couponDiscount = 0;
@@ -306,7 +338,8 @@ export async function create(
       itemType: item.itemType,
       courseId: item.itemType === "course" ? item.id : null,
       productId: item.itemType === "product" ? item.id : null,
-      itemTitle: item.title,
+      cohortId,
+      itemTitle,
       status: free ? "confirmed" : "pending",
       paymentStatus: free ? "free" : "unpaid",
       listPrice,
@@ -335,6 +368,7 @@ export async function create(
         item.itemType === "course"
           ? await enroll(tx, add, {
               courseId: item.id,
+              cohortId,
               userId: customer.id,
               source: "free",
               orderId: id,
@@ -351,7 +385,7 @@ export async function create(
         courseId: order.courseId,
         productId: order.productId,
         orderId: id,
-        itemTitle: item.title,
+        itemTitle,
       });
       add(audit(tx, customer.id, "order.created", id, { free: true }));
       add(

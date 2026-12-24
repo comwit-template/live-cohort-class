@@ -30,6 +30,8 @@ export const orders = sqliteTable(
       .default("course"),
     courseId: text("course_id").references(() => courses.id),
     productId: text("product_id").references(() => products.id),
+    /** 기수제 과정이면 신청한 기수. 결제가 끝날 때까지 이 주문이 자리를 잡아 둔다. */
+    cohortId: text("cohort_id"),
     itemTitle: text("item_title").notNull(),
     status: text("status", {
       enum: ["pending", "confirmed", "cancelled", "expired", "refunded"],
@@ -57,6 +59,7 @@ export const orders = sqliteTable(
     index("orders_status_idx").on(t.deletedAt, t.status, t.createdAt),
     index("orders_course_idx").on(t.courseId, t.status),
     index("orders_product_idx").on(t.productId, t.status),
+    index("orders_cohort_idx").on(t.cohortId, t.status),
     check(
       "orders_item_check",
       sql`(${t.itemType} = 'course' AND ${t.courseId} IS NOT NULL) OR (${t.itemType} = 'product' AND ${t.productId} IS NOT NULL)`,

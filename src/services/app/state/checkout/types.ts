@@ -29,6 +29,7 @@ export type CheckoutActions = {
   prepare(input: {
     itemType: ItemType;
     itemId: string;
+    cohortId: string | null;
     contact: LeadContact | null;
   }): Promise<CheckoutView | null>;
   /** prepare 뒤 `#payment-method`·`#agreement` 컨테이너에 토스 결제위젯을 그린다. */

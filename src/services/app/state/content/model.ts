@@ -1,6 +1,6 @@
 import { model, query, keepPreviousData } from "@comwit/state";
 import { content as api } from "../source";
-import { emptyPage, type NoticeView, type BannerView } from "@/lib/course";
+import { emptyPage, type NoticeView, type BannerView, type WorkView } from "@/lib/course";
 import type { Pageable } from "@/server/repository/types";
 import type { DomainState } from "./types";
 export const domain = model<DomainState>({
@@ -18,4 +18,5 @@ export const domain = model<DomainState>({
     initialData: [],
     queryFn: () => api.banners(),
   }),
+  works: query<WorkView[]>({ initialData: [], queryFn: () => api.works() }),
 });

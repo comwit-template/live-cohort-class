@@ -16,6 +16,7 @@ type DraftActions = Pick<
   | "moveLesson"
   | "updateLesson"
   | "setThumbnail"
+  | "setScene"
 >;
 const swap = <T>(items: T[], index: number, direction: -1 | 1) => {
   const target = index + direction;
@@ -35,7 +36,20 @@ export const draftActions = action<DraftActions>(({ state }) => {
       this.model.draft = { ...this.model.draft, ...patch };
     }
     addSection() {
-      this.model.draft.sections.push({ title: "", lessons: [] });
+      this.model.draft.sections.push({
+        title: "",
+        assignment: "",
+        supplies: "",
+        lessons: [
+          {
+            title: "다시 보기와 자료",
+            video: null,
+            durationSeconds: this.model.draft.liveMinutes * 60,
+            isPreview: false,
+            content: "",
+          },
+        ],
+      });
     }
     removeSection(index: number) {
       this.model.draft.sections.splice(index, 1);
@@ -70,6 +84,9 @@ export const draftActions = action<DraftActions>(({ state }) => {
     ) {
       const lesson = this.model.draft.sections[sectionIndex]?.lessons[lessonIndex];
       if (lesson) Object.assign(lesson, patch);
+    }
+    setScene(image: ImageAsset | null) {
+      this.model.draft.scene = image;
     }
     setThumbnail(image: ImageAsset | null) {
       // 서버가 돌려준 ImageAsset 을 그대로 둔다(저장 검증이 JSON 문자열을 비교한다).

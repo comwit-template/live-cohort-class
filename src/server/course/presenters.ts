@@ -12,6 +12,12 @@ import {
   type CommentView,
   type CouponView,
   type DashboardView,
+  cohortView,
+  type AdminCohortView,
+  type CohortView,
+  type SemesterView,
+  type WaitView,
+  type WorkView,
   type CourseSummary,
   type CourseView,
   type DownloadLinkView,
@@ -53,7 +59,9 @@ import type {
 } from "@/server/db/schema";
 import type {
   catalogRepository,
+  cohortRepository,
   communityRepository,
+  contentRepository,
   couponRepository,
   enrollmentRepository,
   operationsRepository,
@@ -63,6 +71,7 @@ import type {
   purchaseRepository,
 } from "@/server/repository";
 import type { CurriculumRow } from "@/server/repository/catalog";
+import type { CohortRow, WaitRow } from "@/server/repository/cohorts";
 
 const labels: Record<string, string> = {
   draft: "초안",
@@ -145,6 +154,8 @@ export function presentSections(
     id: section.id,
     title: section.title,
     position: section.position,
+    assignment: section.assignment,
+    supplies: section.supplies,
     durationSeconds: section.lessons.reduce((s, l) => s + l.durationSeconds, 0),
     durationLabel: formatDuration(
       section.lessons.reduce((s, l) => s + l.durationSeconds, 0),
@@ -167,6 +178,91 @@ export function presentSections(
       }),
     ),
   }));
+}
+export function presentCohort(row: CohortRow): CohortView {
+  return cohortView({ ...row, skipDates: JSON.parse(row.skipDates) }, row.seats);
+}
+export function presentAdminCohort(
+  row: Awaited<ReturnType<typeof cohortRepository.findAll>>[number],
+): AdminCohortView {
+  const { enrolled, taken, waiting, offered } = row.seats;
+  return {
+    ...presentCohort(row),
+    courseTitle: row.courseTitle,
+    liveUrl: row.liveUrl,
+    visible: row.visible,
+    enrolled,
+    taken,
+    waiting,
+    offered,
+  };
+}
+export function presentWait({ wait, cohort, course, order }: WaitRow): WaitView {
+  const expired =
+    wait.status === "offered" &&
+    (!wait.offerExpiresAt || wait.offerExpiresAt <= new Date());
+  return {
+    id: wait.id,
+    cohortId: cohort.id,
+    cohortName: cohort.name,
+    courseId: course.id,
+    courseTitle: course.title,
+    userId: wait.userId,
+    name: wait.name,
+    email: wait.email,
+    phone: wait.phone,
+    status: wait.status,
+    statusLabel: expired
+      ? "자리 만료"
+      : { waiting: "대기 중", offered: "자리 남", enrolled: "신청 완료", cancelled: "취소" }[
+          wait.status
+        ],
+    order,
+    queuedLabel: kstCompactDateTime(wait.queuedAt),
+    offerExpiresLabel: expired ? null : dateLabel(wait.offerExpiresAt),
+    startsAt: cohort.startsAt.toISOString(),
+  };
+}
+export function presentSemester(
+  row: Awaited<ReturnType<typeof cohortRepository.findSemesters>>[number],
+): SemesterView {
+  const cohort = presentCohort(row.cohort);
+  return {
+    enrollmentId: row.enrollment.id,
+    course: {
+      id: row.course.id,
+      title: row.course.title,
+      thumbnail: parseImage(row.course.thumbnail),
+      instructorName: row.instructorName,
+    },
+    cohort,
+    liveUrl: row.cohort.liveUrl,
+    weeks: row.sections.map((section, index) => ({
+      number: index + 1,
+      title: section.title,
+      assignment: section.assignment,
+      supplies: section.supplies,
+      startsAt: cohort.dates[index],
+      lessonId: section.lessons[0]?.id ?? null,
+      completed:
+        section.lessons.length > 0 &&
+        section.lessons.every((lesson) => row.completed.includes(lesson.id)),
+    })),
+  };
+}
+export function presentWork(
+  row: Awaited<ReturnType<typeof contentRepository.findWorks>>[number],
+): WorkView {
+  return {
+    id: row.id,
+    title: row.title,
+    image: JSON.parse(row.image) as ImageAsset,
+    caption: row.caption,
+    courseId: row.courseId,
+    courseTitle: row.courseTitle,
+    position: row.position,
+    visible: row.visible,
+  };
 }
 export function presentInstructor(
   row: typeof instructors.$inferSelect & { courseCount?: number },
@@ -213,6 +309,10 @@ export function presentCourse(
         ? (course.discountEndsAt?.toISOString() ?? null)
         : null,
     isFree: sale === 0,
+    format: course.format,
+    liveMinutes: course.liveMinutes,
+    weekCount: course.weekCount,
+    cohorts: course.cohorts.map(presentCohort),
     lessonCount: course.lessonCount,
     totalDurationSeconds: course.totalDurationSeconds,
     totalDurationLabel: formatDuration(course.totalDurationSeconds),
@@ -234,6 +334,8 @@ export function presentCourseDetail(
   return {
     ...presentCourse(course),
     description: course.description,
+    scene: parseImage(course.scene),
+    refundPolicy: course.refundPolicy,
     instructor: course.instructor ? presentInstructor(course.instructor) : null,
     sections: presentSections(course.sections, access),
     enrollment,
@@ -252,6 +354,8 @@ export function presentEnrollment(
     userEmail: row.user.email,
     userName: row.user.name ?? "",
     orderId: row.orderId,
+    cohortId: row.cohortId,
+    cohortName: row.cohortName,
     source: row.source,
     sourceLabel: statusLabel(row.source),
     status: row.status,
@@ -525,6 +629,7 @@ export function presentBanner(row: typeof banners.$inferSelect): BannerView {
     id: row.id,
     title: row.title,
     image: JSON.parse(row.image) as ImageAsset,
+    mobileImage: parseImage(row.mobileImage),
     linkUrl: row.linkUrl,
     headline: row.headline,
     text: row.text,
@@ -603,6 +708,9 @@ export function presentQuote(
     itemType: data.item.itemType,
     itemId: data.item.id,
     itemTitle: data.item.title,
+    cohort: data.cohort && presentCohort(data.cohort),
+    blocked: data.blocked,
+    refundPolicy: data.item.refundPolicy,
     requiresContact: data.total === 0,
     listPrice: data.listPrice,
     listPriceLabel: formatMoney(data.listPrice),

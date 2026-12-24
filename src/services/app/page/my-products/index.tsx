@@ -11,8 +11,8 @@ export { MyProductListSkeleton } from "./skeleton";
 // 라우트가 children 으로 넘기는 Suspense 경계(MyProductList, fallback MyProductListSkeleton)에 있다 — Courses 와 같은 구조.
 export default function MyProducts({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="sem-wrap pt-12 pb-32 md:pt-24">
+      <h1 className="sem-h2 text-balance">
         {siteText.pages["my-products"]}
       </h1>
       {children}

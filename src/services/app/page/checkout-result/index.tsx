@@ -17,8 +17,8 @@ const MESSAGES = {
 } as const;
 export default function CheckoutResult() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="sem-wrap pt-12 pb-32 md:pt-24">
+      <h1 className="sem-h2 text-balance">
         {siteText.pages["checkout-result"]}
       </h1>
       <Suspense fallback={<ResultBones />}>

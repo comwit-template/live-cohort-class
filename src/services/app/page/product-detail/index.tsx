@@ -43,11 +43,11 @@ export default function ProductDetail({ productId }: { productId: string | undef
   const bones = !full && !catalog.product.isError;
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="sem-wrap pt-12 pb-32 md:pt-24">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["product-detail"]}
       </p>
-      <h1 className="mt-2 text-display-sm text-balance">{product.title}</h1>
+      <h1 className="mt-2 sem-h2 text-balance">{product.title}</h1>
       <p className="mt-2 text-body">
         {product.priceLabel}
         {product.originalPriceLabel ? (

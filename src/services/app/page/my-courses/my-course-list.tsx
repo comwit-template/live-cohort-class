@@ -1,77 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { useEnrollments } from "@/services/app/state/enrollments";
-import { siteText, courseText } from "@/lib/ui-text";
-import { Pager } from "@/lib/components/ui/pager";
-import { EmptyState } from "@/lib/components/ui/empty-state";
-import { Button } from "@/lib/components/ui/button";
+import { siteText } from "@/lib/ui-text";
+import { useSemester } from "@/services/app/state/semester";
+import { OtherCourses } from "./other-courses";
+import { SemesterBoard } from "./semester-board";
+import { WaitList } from "./wait-list";
 
-// 읽는 상태: useEnrollments list(.suspend({ page })). 로그인 필요 — 세션이 없으면 API 가 거부하고 .suspend() 가 던져
-// (app)/account/error.tsx 가 로그인 안내를 그린다. 돌아오면 캐시로 바로, 페이지 변경은 keepPreviousData 로 지금 목록 유지.
-
+// 읽는 상태: useSemester list(.suspend), waits(.load). 로그인하지 않았으면 API 가 거부하고 (app)/account/error.tsx 가 로그인 안내를 그린다.
+// 신청한 기수의 시간표가 그대로 내 학기가 되고, 이번 주가 맨 앞에 온다.
 export function MyCourseList() {
-  const enrollments = useEnrollments((state) => ({
-    list: state.list.suspend({ page: state.page }),
+  const semester = useSemester((state) => ({
+    list: state.list.suspend(),
+    waits: state.waits.load(),
+    busy: state.isSaving,
     actions: state.actions,
   }));
-  const list = enrollments.list;
+  // 진행 중인 것, 곧 시작할 것, 끝난 것 순서다.
+  const rank = { running: 0, before: 1, ended: 2 };
+  const semesters = [...semester.list.data].sort(
+    (a, b) =>
+      rank[a.cohort.stage] - rank[b.cohort.stage] ||
+      a.cohort.startsAt.localeCompare(b.cohort.startsAt),
+  );
+  const empty =
+    !semesters.length &&
+    semester.waits.isSuccess &&
+    !semester.waits.data.length;
   return (
     <>
-      {list.isError ? (
-        <p className="mt-8 text-body text-destructive">
-          {list.error}{" "}
-          <Link href="/login" className="underline">
-            {siteText.pages["login"]}
+      <h1 className={empty ? "sem-h1" : "sr-only"}>
+        {siteText.pages["my-courses"]}
+      </h1>
+      {empty ? (
+        <div className="mt-6">
+          <p className="sem-prose">
+            신청한 과정의 시간표가 여기에 열려요. 이번 주 라이브와 과제가 맨
+            앞에 와요.
+          </p>
+          <Link href="/courses" className="sem-btn mt-8">
+            과정 보기
           </Link>
-        </p>
-      ) : list.data.items.length === 0 ? (
-        <EmptyState
-          className="mt-8"
-          title={courseText.empty}
-          action={
-            <Button asChild>
-              <Link href="/courses">{siteText.pages["courses"]}</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <ul
-          aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-4">
-          {list.data.items.map((enrollment) => (
-            <li key={enrollment.id}>
-              <p className="text-title-md">{enrollment.courseTitle}</p>
-              <p className="text-body-sm text-muted-foreground">
-                {enrollment.statusLabel} · {enrollment.progressPercent}% (
-                {enrollment.completedLessons}/{enrollment.lessonCount}) ·{" "}
-                {enrollment.startedLabel}
-                {enrollment.expiresLabel ? ` · ${enrollment.expiresLabel}` : ""}
-              </p>
-              <p className="mt-1 flex gap-3 text-body-sm">
-                {enrollment.status === "active" ? (
-                  <Link href={`/learn/${enrollment.courseId}`} className="underline">
-                    {siteText.pages["learn"]}
-                  </Link>
-                ) : null}
-                {enrollment.certificateId ? (
-                  <Link
-                    href={`/account/certificates/${enrollment.certificateId}`}
-                    className="underline"
-                  >
-                    {siteText.pages["certificate"]}
-                  </Link>
-                ) : null}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Pager
-        page={list.data.page}
-        totalPages={list.data.totalPages}
-        onChange={(page) => enrollments.actions.setPage(page)}
+        </div>
+      ) : null}
+      <div className="space-y-28">
+        {semesters.map((item) => (
+          <SemesterBoard key={item.enrollmentId} semester={item} />
+        ))}
+      </div>
+      <WaitList
+        waits={semester.waits.data}
+        busy={semester.busy}
+        onLeave={(id) => void semester.actions.leave(id)}
       />
+      <OtherCourses />
     </>
   );
 }

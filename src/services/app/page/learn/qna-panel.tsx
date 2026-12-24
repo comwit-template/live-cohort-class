@@ -44,8 +44,8 @@ export function QnaPanel({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-title-lg">
-        {courseText.questions}
+      <h2 className="text-[26px] font-bold tracking-[-0.04em]">
+        과제와 질문
         <span className="ml-2 text-body-sm text-muted-foreground">
           {questions.data.total}
         </span>
@@ -53,7 +53,7 @@ export function QnaPanel({
 
       <div className="flex max-w-2xl flex-col gap-2">
         <Input
-          placeholder="질문 제목 (2자 이상)"
+          placeholder="제목 (2자 이상)"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
@@ -61,7 +61,7 @@ export function QnaPanel({
           key={askKey}
           toolbar={QNA_TOOLBAR}
           onChange={setContent}
-          placeholder="궁금한 점을 적어주세요."
+          placeholder="과제 링크나 궁금한 점을 적어주세요."
           aria-label="질문 내용"
         />
         <Button
@@ -86,7 +86,7 @@ export function QnaPanel({
             await catalog.actions.refreshQuestions();
           }}
         >
-          질문하기
+          올리기
         </Button>
       </div>
 

@@ -28,10 +28,10 @@ export function OrderList() {
       ) : (
         <ul
           aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-4">
+          className="mt-10 border-b border-[color:var(--line-strong)]">
           {list.data.items.map((order) => (
-            <li key={order.id}>
-              <Link href={`/account/orders/${order.id}`} className="block">
+            <li key={order.id} className="border-t border-[color:var(--line-strong)]">
+              <Link href={`/account/orders/${order.id}`} className="block py-6">
                 <p className="text-body-sm text-muted-foreground">
                   {order.displayNumber} · {order.itemTypeLabel} · {order.createdLabel}
                 </p>
