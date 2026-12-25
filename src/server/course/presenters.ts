@@ -7,6 +7,10 @@ import {
   formatRating,
   salePrice,
   youtubeVideoId,
+  formatWon,
+  refundPolicyLines,
+  refundView,
+  type RefundQuote,
   type BannerView,
   type CertificateView,
   type CommentView,
@@ -72,6 +76,7 @@ import type {
 } from "@/server/repository";
 import type { CurriculumRow } from "@/server/repository/catalog";
 import type { CohortRow, WaitRow } from "@/server/repository/cohorts";
+import { refundSettings } from "@/server/repository/support";
 
 const labels: Record<string, string> = {
   draft: "초안",
@@ -85,6 +90,7 @@ const labels: Record<string, string> = {
   cancelled: "취소",
   expired: "만료",
   refunded: "환불",
+  partially_refunded: "일부 환불",
   free: "무료",
   unpaid: "미결제",
   processing: "승인 중",
@@ -127,6 +133,7 @@ const historyLabels: Record<string, string> = {
   "payment.balance_synced": "결제 잔액 확인",
   "refund.requested": "환불 요청",
   "refund.succeeded": "환불 완료",
+  "refund.failed": "환불 실패",
   "refund.request_created": "환불 신청 접수",
   "refund.request_rejected": "환불 신청 거절",
   "enrollment.opened": "수강 시작",
@@ -331,10 +338,17 @@ export function presentCourseDetail(
   access: "public" | "full",
   enrollment: CourseView["enrollment"] = null,
 ): CourseView {
+  const summary = presentCourse(course);
   return {
-    ...presentCourse(course),
+    ...summary,
     description: course.description,
     scene: parseImage(course.scene),
+    refundLines: summary.isFree
+      ? []
+      : refundPolicyLines(
+          refundSettings(),
+          course.format === "cohort" ? "주" : "차시",
+        ),
     refundPolicy: course.refundPolicy,
     instructor: course.instructor ? presentInstructor(course.instructor) : null,
     sections: presentSections(course.sections, access),
@@ -446,7 +460,7 @@ export function presentPayment(
     amount: payment.amount,
     amountLabel: formatMoney(payment.amount),
     refundedAmount: payment.refundedAmount,
-    refundedLabel: formatMoney(payment.refundedAmount),
+    refundedLabel: formatWon(payment.refundedAmount),
     refundableAmount: payment.amount - payment.refundedAmount,
     mode: payment.mode,
     method: payment.method ?? "—",
@@ -468,6 +482,8 @@ export function presentPaymentRow(
 export function presentRefundRequest(
   request: typeof refundRequests.$inferSelect,
   order: typeof orders.$inferSelect,
+  refunded: number,
+  quote: RefundQuote | null,
 ): RefundRequestView {
   return {
     id: request.id,
@@ -477,6 +493,8 @@ export function presentRefundRequest(
     itemTitle: order.itemTitle,
     amount: order.total,
     amountLabel: formatMoney(order.total),
+    refundedLabel: formatWon(refunded),
+    quote: quote ? refundView(quote) : null,
     reason: request.reason,
     status: request.status,
     statusLabel: statusLabel(request.status),
@@ -504,9 +522,15 @@ export function presentOrderDetail(
       createdLabel: kstCompactDateTime(r.createdAt),
     })),
     refundRequest: order.refundRequest
-      ? presentRefundRequest(order.refundRequest, order)
+      ? presentRefundRequest(
+          order.refundRequest,
+          order,
+          order.payment?.refundedAmount ?? 0,
+          order.refundRequest.status === "pending" ? order.refundQuote : null,
+        )
       : null,
     canRequestRefund: order.canRequestRefund,
+    refundQuote: order.refundQuote ? refundView(order.refundQuote) : null,
     enrollmentId: order.enrollment?.id ?? null,
     purchaseId: order.purchase?.id ?? null,
     history: admin
@@ -693,8 +717,8 @@ export function presentSettings(
     name: data.name,
     mode: data.mode,
     orderExpiryMinutes: data.orderExpiryMinutes,
-    refundWindowDays: data.refundWindowDays,
-    refundProgressLimit: data.refundProgressLimit,
+    refundWindowDays: data.refund.windowDays,
+    refundFullProgress: data.refund.fullProgress,
     paymentReady: data.paymentReady,
     databaseReady: data.databaseReady,
     storageReady: data.storageReady,
@@ -710,6 +734,12 @@ export function presentQuote(
     itemTitle: data.item.title,
     cohort: data.cohort && presentCohort(data.cohort),
     blocked: data.blocked,
+    refundLines: data.total
+      ? refundPolicyLines(
+          data.refundPolicy,
+          data.item.format === "cohort" ? "주" : "차시",
+        )
+      : [],
     refundPolicy: data.item.refundPolicy,
     requiresContact: data.total === 0,
     listPrice: data.listPrice,

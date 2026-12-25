@@ -3,12 +3,15 @@ import {
   couponDiscount,
   formatMoney,
   formatOrderNumber,
+  refundPolicy,
+  refundPolicyLines,
   type CouponView,
   type ItemType,
   type LeadView,
   type OrderView,
   type QuoteView,
 } from "@/lib/course";
+import { storyRefund } from "../../fixtures";
 import { findItem, mockApi } from "../runtime";
 import { nowLabel, statusLabel } from "../labels";
 import { openEnrollment, openPurchase, type Owner } from "../grants";
@@ -96,6 +99,12 @@ function buildQuote(
     itemTitle: item.title,
     cohort,
     blocked,
+    refundLines: total
+      ? refundPolicyLines(
+          refundPolicy(),
+          course?.format === "cohort" ? "주" : "차시",
+        )
+      : [],
     refundPolicy: course?.refundPolicy ?? "",
     requiresContact: total === 0,
     listPrice,
@@ -184,6 +193,7 @@ export const checkout = {
       refunds: [],
       refundRequest: null,
       canRequestRefund: false,
+      refundQuote: null,
       enrollmentId: null,
       purchaseId: null,
       history: [
@@ -269,6 +279,7 @@ export const checkout = {
       paymentLabel: statusLabel("paid"),
       payment,
       canRequestRefund: true,
+      refundQuote: storyRefund(order.total, 0, order.itemTitle),
     });
     order.history.push({
       id: crypto.randomUUID(),

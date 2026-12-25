@@ -9,6 +9,7 @@ import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { Alert } from "@/lib/components/ui/alert";
+import { RefundRules } from "@/services/app/_components/refund-estimate";
 import { CheckoutBodyBones } from "./skeleton";
 import { CohortPicker } from "./cohort-picker";
 import { CoursePhoto } from "./course-photo";
@@ -147,14 +148,17 @@ export default function Checkout({
             {requiresContact ? (
               <ContactFields value={contact} onChange={setContact} />
             ) : null}
-            {data.refundPolicy ? (
+            {data.refundLines.length || data.refundPolicy ? (
               <section>
                 <h2 className="text-[20px] font-bold tracking-[-0.03em]">
                   환불 기준
                 </h2>
-                <p className="mt-3 max-w-[36em] whitespace-pre-line text-body leading-relaxed text-soft-foreground">
-                  {data.refundPolicy}
-                </p>
+                <div className="mt-3 max-w-[36em] text-body leading-relaxed text-soft-foreground">
+                  <RefundRules
+                    lines={data.refundLines}
+                    extra={data.refundPolicy}
+                  />
+                </div>
               </section>
             ) : null}
             {/* 토스 결제위젯 자리. mount() 가 그리기 전엔 비어 있다(항상 렌더). */}

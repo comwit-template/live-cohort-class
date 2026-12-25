@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { config } from "@/server/config";
+import { refundPolicy } from "@/lib/course";
 import type { Database } from "@/server/db";
 import { auditLogs } from "@/server/db/schema";
 import { uuid } from "./id";
@@ -61,20 +62,34 @@ export function audit(
     ...stamp(),
   });
 }
+/** 환불 설정만 읽는다. 공개 과정 상세도 쓰므로 결제 설정과 따로 둔다. */
+export function refundSettings() {
+  const parsed = z
+    .object({
+      windowDays: z.coerce.number().int().min(0).max(365),
+      fullProgress: z.coerce.number().min(0).max(100),
+    })
+    .safeParse({
+      windowDays: config.REFUND_WINDOW_DAYS,
+      fullProgress: config.REFUND_FULL_PROGRESS,
+    });
+  ensure(parsed.success, "플랫폼 환경설정을 확인해주세요.", "CONFIGURATION");
+  return refundPolicy(parsed.data);
+}
 export function platformSettings() {
   const parsed = z
     .object({
       orderExpiryMinutes: z.coerce.number().int().min(5).max(120),
-      refundWindowDays: z.coerce.number().int().min(0).max(365),
-      refundProgressLimit: z.coerce.number().int().min(0).max(100),
       mode: z.enum(["test", "live"]),
     })
     .safeParse({
       orderExpiryMinutes: config.ORDER_EXPIRY_MINUTES,
-      refundWindowDays: config.REFUND_WINDOW_DAYS,
-      refundProgressLimit: config.REFUND_PROGRESS_LIMIT,
       mode: config.PAYMENT_MODE,
     });
   ensure(parsed.success, "플랫폼 환경설정을 확인해주세요.", "CONFIGURATION");
-  return { ...parsed.data, name: config.PLATFORM_NAME };
+  return {
+    ...parsed.data,
+    name: config.PLATFORM_NAME,
+    refund: refundSettings(),
+  };
 }

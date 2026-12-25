@@ -89,6 +89,29 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `cohorts.liveUrl` leaves the server only through `presentSemester` and the admin.
 - Courses with `format: "always"` skip all of this. Cohort courses cannot be bundled.
 
+### Refunds
+
+- One rule, one file: `src/lib/course/refund.ts`, with the weeks from `weeksToRefund` in
+  `cohort.ts`. Before the first live everything goes back; after that, paid amount minus
+  the weeks whose live has ended (`paid ÷ weeks × ended`). Missed weeks count, days off do
+  not, no penalty. Server, both screens, stories and the policy text all use it; never
+  compute a refund or write its rule elsewhere.
+- The day the learner asked decides the weeks, not the day it is approved. Someone who
+  joined after the start pays only for the weeks that were left.
+- `format: "always"` courses deduct opened lessons, file products deduct downloaded files.
+- Never block a request by days or attendance, and never add a setting that gives the
+  learner less than this. `REFUND_WINDOW_DAYS` (minimum 7) and `REFUND_FULL_PROGRESS` can
+  only make it more generous. The old `REFUND_PROGRESS_LIMIT` is ignored.
+- `courses.refundPolicy` is an extra, more generous condition shown under the calculated
+  text. It does not change the amount; the admin raises it with a reason, never lowers it.
+- Any refund ends the enrolment and frees the seat. The waiting order does not move; the
+  admin offers the seat as usual. Certificates stay.
+- When the owner fills in 환불 기준: a more generous rule goes into the two settings or
+  `refundPolicy`. If it is stricter than the rule above (a refund deadline, no refund after
+  the start, a cancellation fee), do not build it. Say that the law for classes held in
+  sessions (평생교육법 시행령 별표 3) returns the sessions that are left, and that a lawyer
+  or the education office can confirm.
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.

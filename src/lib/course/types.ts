@@ -173,6 +173,9 @@ export type CourseSummary = {
 export type CourseView = CourseSummary & {
   description: string;
   scene: ImageAsset | null;
+  /** 계산에서 나온 환불 기준. 무료면 비어 있다. */
+  refundLines: string[];
+  /** 학교가 덧붙인 더 넉넉한 조건. 없으면 빈 글. */
   refundPolicy: string;
   instructor: InstructorView | null;
   sections: SectionView[];
@@ -279,14 +282,38 @@ export type PaymentView = {
   pendingRefundId: string | null;
   createdLabel: string;
 };
+/** 환불을 셈하는 단위. 기수제는 주, 상시 수강은 차시, 파일 상품은 파일. */
+export type RefundUnit = "주" | "차시" | "파일";
+/** 환불하면 얼마를 왜 돌려주는지. 손님과 관리자가 같은 계산을 본다. */
+export type RefundQuoteView = {
+  unit: RefundUnit;
+  amount: number;
+  amountLabel: string;
+  /** 결제에 남은 금액. 관리자가 늘릴 수 있는 한도다. */
+  max: number;
+  maxLabel: string;
+  paidLabel: string;
+  refunded: number;
+  refundedLabel: string;
+  summary: string;
+  lines: { title: string; formula: string; deductionLabel: string }[];
+  policy: string[];
+  /** 학교가 과정에 덧붙인 조건. 없으면 빈 글. */
+  extra: string;
+};
 export type RefundRequestView = {
   id: string;
   orderId: string;
   displayNumber: string;
   customerEmail: string;
   itemTitle: string;
+  /** 낸 금액. */
   amount: number;
   amountLabel: string;
+  /** 지금까지 돌려준 금액. */
+  refundedLabel: string;
+  /** 처리를 기다리는 신청에만 있다. 볼 때마다 다시 계산한다. */
+  quote: RefundQuoteView | null;
   reason: string;
   status: "pending" | "approved" | "rejected";
   statusLabel: string;
@@ -308,8 +335,10 @@ export type OrderView = OrderSummary & {
     createdLabel: string;
   }[];
   refundRequest: RefundRequestView | null;
-  /** 수강생이 환불을 신청할 수 있는 상태인지 */
+  /** 수강생이 환불을 신청할 수 있는 상태인지. 기간이나 진도로 막지 않는다. */
   canRequestRefund: boolean;
+  /** 돌려줄 돈이 남아 있는 결제에만 있다. */
+  refundQuote: RefundQuoteView | null;
   enrollmentId: string | null;
   purchaseId: string | null;
   history: { id: string; action: string; createdLabel: string }[];
@@ -351,6 +380,9 @@ export type QuoteView = {
   cohort: CohortView | null;
   /** 지금 신청할 수 없는 까닭. 신청할 수 있으면 null */
   blocked: string | null;
+  /** 계산에서 나온 환불 기준. 무료면 비어 있다. */
+  refundLines: string[];
+  /** 학교가 덧붙인 더 넉넉한 조건. 없으면 빈 글. */
   refundPolicy: string;
   /** 무료 신청: 결제 없이 연락처(contact)를 받아 바로 개설한다 */
   requiresContact: boolean;
@@ -482,7 +514,7 @@ export type SettingsView = {
   mode: "test" | "live";
   orderExpiryMinutes: number;
   refundWindowDays: number;
-  refundProgressLimit: number;
+  refundFullProgress: number;
   paymentReady: boolean;
   databaseReady: boolean;
   storageReady: boolean;

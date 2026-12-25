@@ -11,6 +11,7 @@ import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
 import { useVisitorRefresh } from "@/services/app/_components/visitor-only";
 import { CourseTimetable } from "@/services/app/_components/course-timetable";
 import { Photo } from "@/services/app/_components/photo";
+import { RefundRules } from "@/services/app/_components/refund-estimate";
 import { SiteFooter } from "@/services/app/_components/site-footer";
 import { CourseNotFound } from "./not-found";
 import { CurriculumSection } from "./curriculum-section";
@@ -155,14 +156,14 @@ export default function CourseDetail({
 
         <CourseWorks courseId={course.id} />
 
-        {full?.refundPolicy ? (
+        {full && (full.refundLines.length || full.refundPolicy) ? (
           <section className="sem-wrap pt-24">
             <h2 className="text-[26px] font-bold tracking-[-0.04em]">
               환불 기준
             </h2>
-            <p className="sem-prose mt-4 whitespace-pre-line">
-              {full.refundPolicy}
-            </p>
+            <div className="sem-prose mt-4">
+              <RefundRules lines={full.refundLines} extra={full.refundPolicy} />
+            </div>
           </section>
         ) : null}
         <ReviewsSection courseId={course.id} />

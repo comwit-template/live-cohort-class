@@ -2,6 +2,8 @@ import {
   formatDuration,
   formatMoney,
   formatRating,
+  refundPolicy,
+  refundPolicyLines,
   youtubeVideoId,
   type BannerView,
   type CategoryView,
@@ -112,7 +114,11 @@ const courses: CourseView[] = items.map((item) => {
     description: item.description,
     thumbnail: picture(item.image),
     scene: picture(item.scene),
-    refundPolicy: item.refundPolicy,
+    refundLines:
+      (item.sale ?? item.price) === 0
+        ? []
+        : refundPolicyLines(refundPolicy(), "주"),
+    refundPolicy: item.refundPolicy ?? "",
     format: "cohort",
     liveMinutes: item.liveMinutes,
     weekCount: sections.length,
@@ -217,6 +223,7 @@ export const sampleData = {
 export function courseSummary({
   description: _description,
   scene: _scene,
+  refundLines: _refundLines,
   refundPolicy: _refundPolicy,
   instructor: _instructor,
   sections: _sections,

@@ -2,6 +2,8 @@ import {
   LESSON_COMPLETE_RATIO,
   formatMoney,
   formatRating,
+  refundPolicy,
+  refundPolicyLines,
   type CourseView,
   type ItemType,
   type OrderView,
@@ -256,6 +258,9 @@ function quote(
             ? "모집이 끝났어요. 대기 신청을 남겨주세요."
             : "지금은 신청할 수 없는 기수예요."
           : "기수를 골라주세요.",
+    refundLines: item.isFree
+      ? []
+      : refundPolicyLines(refundPolicy(), itemType === "course" ? "주" : "차시"),
     refundPolicy: itemType === "course" ? findCourse(itemId).refundPolicy : "",
     requiresContact: false,
     listPrice: item.price,
@@ -335,6 +340,7 @@ export const sampleCheckout: CheckoutAPI = {
       refunds: [],
       refundRequest: null,
       canRequestRefund: false,
+      refundQuote: null,
       enrollmentId: course ? `enrollment-${course.id}` : null,
       purchaseId: product ? `purchase-${product.id}` : null,
       history: [],

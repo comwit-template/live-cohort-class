@@ -34,7 +34,8 @@ export type SampleCourse = {
   scene: string;
   /** 라이브 한 번의 길이(분) */
   liveMinutes: number;
-  refundPolicy: string;
+  /** 기본 환불 기준(`src/lib/course/refund.ts`)보다 더 넉넉하게 돌려주는 조건만. 없으면 비운다. */
+  refundPolicy?: string;
   description: string;
   sections: SampleWeek[];
 };
@@ -84,9 +85,6 @@ export const teachers = [
   },
 ];
 
-/** 운영자가 채울 자리. 정한 기준이 없으면 견본에서도 숫자를 지어내지 않는다. */
-const REFUND =
-  "환불 기준은 학교가 정해 적는 자리예요. 문을 열기 전에 관리자의 과정 수정에서 채워 주세요.";
 const week = (
   title: string,
   assignment: string,
@@ -112,7 +110,6 @@ export const courses: SampleCourse[] = [
     image: "desk-1.webp",
     scene: "desk-6.webp",
     liveMinutes: 120,
-    refundPolicy: REFUND,
     description:
       "## 이렇게 배워요\n\n매주 화면을 켜고 두 시간 동안 만납니다. 앞 한 시간은 그 주의 방법을 함께 해 보고, 뒤 한 시간은 각자 만들어 온 것을 벽에 붙이듯 나란히 놓고 봅니다.\n\n## 이런 분과 만나고 싶어요\n\n- 디자인 프로그램을 켤 줄은 아는데 무엇을 그릴지 막막한 분\n- 내 작업을 다른 사람 눈으로 보고 싶은 분\n\n## 여덟 주가 지나면\n\n직접 고른 문장 하나로 만든 A2 포스터 한 장이 남습니다.",
     sections: [
@@ -178,7 +175,6 @@ export const courses: SampleCourse[] = [
     image: "desk-4.webp",
     scene: "live-3.webp",
     liveMinutes: 120,
-    refundPolicy: REFUND,
     description:
       "## 이렇게 배워요\n\n한 문장을 여덟 주 동안 계속 다시 짭니다. 매주 조건을 하나씩 바꾸고, 바뀐 만큼 무엇이 달라졌는지 말로 적습니다.\n\n## 이런 분과 만나고 싶어요\n\n- 글자를 놓을 때마다 감으로 정하는 게 불안한 분\n- 발표 자료나 상세페이지의 글이 늘 답답해 보이는 분\n\n## 여덟 주가 지나면\n\n내가 만든 조판 견본 여덟 장과 내 기준표 한 장이 남습니다.",
     sections: [
@@ -244,7 +240,6 @@ export const courses: SampleCourse[] = [
     image: "desk-5.webp",
     scene: "live-4.webp",
     liveMinutes: 150,
-    refundPolicy: REFUND,
     description:
       "## 이렇게 배워요\n\n첫 주에 종이를 접어 빈 책을 만들고, 그 책을 여덟 주 동안 채웁니다. 매주 책상 위의 책을 카메라로 비추며 넘겨 봅니다.\n\n## 이런 분과 만나고 싶어요\n\n- 모아 둔 글이나 사진을 책으로 묶고 싶은 분\n- 화면 작업만 하다가 종이를 다뤄 보고 싶은 분\n\n## 여덟 주가 지나면\n\n32쪽짜리 작은 책 한 권의 인쇄 파일과 견본 책이 남습니다.",
     sections: [
@@ -310,7 +305,6 @@ export const courses: SampleCourse[] = [
     image: "desk-3.webp",
     scene: "live-1.webp",
     liveMinutes: 120,
-    refundPolicy: REFUND,
     description:
       "## 이렇게 배워요\n\n동네에 있을 법한 작은 가게 하나를 정하고, 그 가게의 모양을 여덟 주 동안 만듭니다. 매주 만든 것을 실제로 쓰일 자리에 놓아 봅니다.\n\n## 이런 분과 만나고 싶어요\n\n- 로고는 그렸는데 그다음이 막히는 분\n- 내 가게나 작업실의 모양을 직접 정하고 싶은 분\n\n## 여덟 주가 지나면\n\n로고, 색, 글자, 쓰는 방법을 담은 안내서 한 권이 남습니다.",
     sections: [

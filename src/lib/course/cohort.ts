@@ -33,6 +33,25 @@ export function weekStarts(
   return dates;
 }
 
+/**
+ * 환불에서 셈할 주. 결제할 때 아직 끝나지 않은 라이브만 센다. 시작한 뒤에 자리를 받아 들어온 사람에게
+ * 듣지 못한 주의 값을 받지 않기 위해서다. 출석과 관계없이 `until` 까지 라이브가 끝난 주를 지난 주로 본다.
+ */
+export function weeksToRefund(
+  cohort: Pick<CohortRules, "startsAt" | "weeks" | "liveMinutes" | "skipDates">,
+  paidAt: Date,
+  until: Date,
+) {
+  const ends = weekStarts(cohort.startsAt, cohort.weeks, cohort.skipDates).map(
+    (start) => start.getTime() + cohort.liveMinutes * 60_000,
+  );
+  const left = ends.filter((end) => end > paidAt.getTime());
+  return {
+    total: left.length,
+    used: left.filter((end) => end <= until.getTime()).length,
+  };
+}
+
 export type RecruitState = "upcoming" | "open" | "full" | "closed";
 export type CohortStage = "before" | "running" | "ended";
 export type CohortRules = {

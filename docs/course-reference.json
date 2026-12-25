@@ -5,7 +5,7 @@
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83",
     "src/server/db/tables/catalog-schema.ts": "97b25981e18624fee238dcd5c82269f2bb55ae4d8b3e2c02cb7a31503eef6166",
     "src/server/db/tables/cohorts-schema.ts": "e3c50de58940a6887ed38a2dbf4441012f2bf2bdf4312e5b0a2026afae628a5b",
-    "src/server/db/tables/commerce-schema.ts": "7592f2695b3276adf50baeac6347b90b187ecec069d9524958f4f383df1a5132",
+    "src/server/db/tables/commerce-schema.ts": "fe3d02363f3aa6252408b6e4fc50bc03c1ebe5f38fc550be8f164ecfdf7d5f2d",
     "src/server/db/tables/community-schema.ts": "394f0733c89764fbfae910f42d10df3b167080d23ef1ffe9650115c159904fd8",
     "src/server/db/tables/content-schema.ts": "7d9afd8927eabc7fc7883674130555d45c4de09836a5c4ca5a79147611210e94",
     "src/server/db/tables/coupons-schema.ts": "71ab91877108c69b9c5025000ef844a0320f4a92b4b2e0cb20dadcbc4ffe1c00",

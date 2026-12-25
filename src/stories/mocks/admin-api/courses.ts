@@ -3,6 +3,8 @@ import {
   formatDuration,
   formatMoney,
   formatRating,
+  refundPolicy,
+  refundPolicyLines,
   youtubeVideoId,
   type CourseView,
   type SectionView,
@@ -95,6 +97,13 @@ export const adminCourses = {
       weekCount: sections.length,
       cohorts: previous?.cohorts ?? [],
       scene: input.scene,
+      refundLines:
+        sale === 0
+          ? []
+          : refundPolicyLines(
+              refundPolicy(),
+              input.format === "cohort" ? "주" : "차시",
+            ),
       refundPolicy: input.refundPolicy,
       lessonCount: lessons.length,
       totalDurationSeconds,

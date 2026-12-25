@@ -41,8 +41,11 @@ export function DescriptionSection(props: {
           onChange={(description) => props.onChange({ description })}
         />
       </AdminSection>
-      <AdminSection title="환불 기준">
-        <TextField label="환불 기준" helperText="상세와 신청 화면에 그대로 나옵니다.">
+      <AdminSection title="환불 추가 조건">
+        <TextField
+          label="더 넉넉하게 돌려주는 조건"
+          helperText="기본 환불 기준은 상세와 신청 화면에 자동으로 나옵니다. 그보다 더 돌려줄 때만 적으면 아래에 덧붙습니다. 계산은 바뀌지 않으니 승인할 때 금액을 직접 늘려주세요."
+        >
           <Textarea
             value={props.draft.refundPolicy}
             rows={4}

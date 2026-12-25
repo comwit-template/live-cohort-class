@@ -16,7 +16,7 @@ vi.mock("@/server/config", () => ({
   config: {
     ORDER_EXPIRY_MINUTES: "30",
     REFUND_WINDOW_DAYS: "7",
-    REFUND_PROGRESS_LIMIT: "30",
+    REFUND_FULL_PROGRESS: "0",
     PAYMENT_MODE: "test",
     PLATFORM_NAME: "SEMESTER",
   },

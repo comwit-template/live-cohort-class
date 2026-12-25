@@ -36,7 +36,7 @@ Run only the missing steps. Never print environment values.
    sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
    lines, for each cohort the first live date and time, the first and last recruiting day
-   and the number of seats, days off that fall on a live day, the refund policy, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), a logo,
+   and the number of seats, days off that fall on a live day, any refund terms more generous than the built-in ones, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), a logo,
    course pictures and instructor photos if they have any, and the admin login ID and
    password (step 9). Do not ask again for what was given. If the owner says to decide or
    leaves something open, keep the sample there and list it at the end. Keep working on
@@ -63,7 +63,8 @@ Run only the missing steps. Never print environment values.
    `upsert_envs`, see Deploy step 1 in `AGENTS.md`; the local one in `.env`, without
    `SITE_URL`), `PLATFORM_NAME`, and
    different long random values for `APP_AUTH_SECRET` and `ADMIN_AUTH_SECRET` if
-   missing. Keep existing secrets, since changing them signs everyone out. Set the admin
+   missing. Add `REFUND_WINDOW_DAYS` or `REFUND_FULL_PROGRESS` only when the owner wants a
+   more generous refund. Keep existing secrets, since changing them signs everyone out. Set the admin
    path with `pnpm admin:path` and register `NEXT_PUBLIC_ADMIN_BASE_PATH` too.
 9. **Admin account.** The owner chooses the login ID and password. Follow
    `src/services/admin/.ai.md`; never invent or show them.
@@ -79,7 +80,7 @@ certifications; leave out what is unknown and list it at the end.
 | What | Where |
 | --- | --- |
 | Name, one-line intro, contact, address, contact hours, business numbers | `src/lib/site-info.ts`. Header, footer, app name and tab titles follow it. |
-| Categories, instructors, courses, weeks (`sections`: title, 과제, 준비물), prices, refund policy, works, banners, notices | `src/lib/sample-course/items.ts`. Replace the sample courses; do not mix them with real ones. The number of weeks is the number of `sections`. The first banner is the wall of the home, the next ones are large pictures further down. |
+| Categories, instructors, courses, weeks (`sections`: title, 과제, 준비물), prices, works, banners, notices | `src/lib/sample-course/items.ts`. Replace the sample courses; do not mix them with real ones. `refundPolicy` holds only terms more generous than the calculated refund (Refunds in `AGENTS.md`); leave it out otherwise. The number of weeks is the number of `sections`. The first banner is the wall of the home, the next ones are large pictures further down. |
 | Cohorts: first live, recruiting days, seats, days off | `src/lib/sample-course/cohorts.ts`. Write real dates as text (`"2027-03-09T20:00+09:00"`, `"2027-02-01"`) instead of day counts. |
 | Student works on the wall | `works` in `items.ts` and `public/sample/`. 2:3 pictures, at least 15 so the wall is full and one can swap. Use only works whose makers agreed; with none, keep the samples and say they are samples. |
 | Lesson videos | `video` of each lesson: an unlisted YouTube address or a video file address. Without one the lesson shows its text only. |
@@ -107,7 +108,7 @@ missing picture, a course without lessons, no cohort open today); fix the sample
 
 - What still uses the sample: pictures, texts and details the owner did not give.
 - The live platform looks like the one just checked. Give the full admin address and say
-  where things are: 과정 → 수정 for the description, price, refund policy, weeks with 과제 and
+  where things are: 과정 → 수정 for the description, price, extra refund terms, weeks with 과제 and
   준비물, and replay videos; 기수 for dates, seats, days off, the live address and the
   waiting list; 과정 → 강사 for instructor profiles; 학생 작업 for the wall; 배너 for the
   wall photo; 공지 for notices.
@@ -119,6 +120,9 @@ missing picture, a course without lessons, no cohort open today); fix the sample
 - Whatever is still a sample (courses, prices, instructors, operator details) must be
   replaced before selling. Enrolments made on the sample stayed in visitors' browsers
   and are not carried over.
+- Refunds: learners see the amount before asking, and 환불 신청 in the admin approves it. A
+  seat stays taken until then, so look every day. The owner should read the refund text on a
+  course page before selling and confirm it fits their classes.
 - Paid enrolment opens only after payment is set up. Free courses work at once. When
   asked, continue with `TOSS_*` and `PAYMENT_MODE` in `README.md`.
 

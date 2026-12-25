@@ -14,7 +14,11 @@ import { cohortView } from "@/lib/course";
 const context = vi.hoisted(() => ({ db: null as Database | null }));
 vi.mock("@/server/db", () => ({ getDb: async () => context.db! }));
 vi.mock("@/server/config", () => ({
-  config: { COMWIT_STORAGE_PUBLIC_BASE_URL: "https://assets.invalid" },
+  config: {
+    COMWIT_STORAGE_PUBLIC_BASE_URL: "https://assets.invalid",
+    REFUND_WINDOW_DAYS: "7",
+    REFUND_FULL_PROGRESS: "0",
+  },
 }));
 vi.mock("@/server/storage", () => ({}));
 vi.mock("@/server/payments", () => ({}));
