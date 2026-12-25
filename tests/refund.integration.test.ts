@@ -32,7 +32,7 @@ import {
   paymentRepository,
   purchaseRepository,
 } from "@/server/repository";
-import { presentOrderDetail } from "@/server/course/presenters";
+import { presentOrderDetail, presentQuote } from "@/server/course/presenters";
 
 let dir: string;
 let client: Client;
@@ -612,4 +612,24 @@ it("일정을 미루거나 주를 줄여도 이미 낸 사람의 금액은 줄�
   // 시작을 뒤로 미루면 아직 지난 주가 없다.
   await cohortRepository.save({ ...cohort, id: cohortId, startsAt: "2027-02-02T20:00", skipDates: [] }, admin);
   expect((await view(order.id)).refundQuote).toMatchObject({ amount: 400_000 });
+});
+
+it("할인이 없으면 0원으로 적고, 값이 없는 것만 무료로 적는다", async () => {
+  await addCourse("knit", 48_000, 12);
+  await addCourse("free", 0, 2);
+  const order = await buy("knit");
+  expect(await view(order.id)).toMatchObject({
+    listPriceLabel: "48,000원",
+    discountLabel: "0원",
+    couponDiscountLabel: "0원",
+  });
+  const quote = await orderRepository.quote(
+    { itemType: "course", itemId: "free", cohortId: null, couponCode: null },
+    customer.id,
+  );
+  expect(presentQuote(quote)).toMatchObject({
+    listPriceLabel: "무료",
+    totalLabel: "무료",
+    couponDiscountLabel: "0원",
+  });
 });

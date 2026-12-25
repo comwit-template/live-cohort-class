@@ -1,4 +1,4 @@
-import { formatMoney, formatOrderNumber } from "@/lib/course";
+import { formatMoney, formatOrderNumber, formatWon } from "@/lib/course";
 import type {
   BannerView,
   CouponView,
@@ -164,7 +164,7 @@ export const orderRows: OrderView[] = [
     customerEmail: studentRows[1].email,
     couponCode: coupon.code,
     couponDiscount: 6900,
-    couponDiscountLabel: formatMoney(6900),
+    couponDiscountLabel: formatWon(6900),
     total: 62100,
     totalLabel: formatMoney(62100),
     payment: {
@@ -207,7 +207,7 @@ export const orderRows: OrderView[] = [
     total: bundle.salePrice,
     totalLabel: formatMoney(bundle.salePrice),
     listPriceLabel: formatMoney(bundle.price),
-    discountLabel: formatMoney(bundle.price - bundle.salePrice),
+    discountLabel: formatWon(bundle.price - bundle.salePrice),
     status: "pending",
     statusLabel: "대기",
     paymentStatus: "unpaid",
