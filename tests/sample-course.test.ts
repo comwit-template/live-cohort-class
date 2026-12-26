@@ -211,10 +211,12 @@ it.skipIf(!open || !waiting)("keeps closed cohorts shut and takes a waiting requ
       requestKey: "sample-request",
       contact: null,
     }),
-  ).rejects.toThrow("모집이 끝났어요");
+  ).rejects.toThrow("모집을 마감했습니다");
   const contact = { name: "견본", email: "a@example.com", phone: "", consent: true } as const;
   const id = await sampleSemester.join({ cohortId: cohort.id, ...contact });
-  expect(await sampleSemester.waits()).toMatchObject([{ id, cohortId: cohort.id }]);
+  expect(await sampleSemester.waits()).toMatchObject([
+    { id, cohortId: cohort.id, order: 1, name: "", email: "", phone: "" },
+  ]);
   await sampleSemester.leave(id);
   expect(await sampleSemester.waits()).toEqual([]);
   const open = listed.flatMap((course) => course.cohorts).find((c) => c.canEnroll)!;

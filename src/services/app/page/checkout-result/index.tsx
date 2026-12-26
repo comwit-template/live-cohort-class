@@ -1,4 +1,5 @@
 "use client";
+import { sampleCourse } from "@/lib/course-mode";
 
 import { Suspense } from "react";
 import Link from "next/link";
@@ -11,9 +12,9 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 // 토스 successUrl/failUrl 핸들러가 `?payment=success|review|failed&order=<id>` 로 보낸다(server/course/handlers.ts).
 // 읽는 상태: useSearchParams(Suspense 필수) + useOrders detail(.load(order)) — order 가 있을 때만.
 const MESSAGES = {
-  success: "결제가 끝났어요. 내 학기에 시간표가 열렸어요.",
-  review: "결제 확인 중입니다. 잠시 뒤 결제 내역에서 상태를 확인해주세요.",
-  failed: "결제가 완료되지 않았습니다. 다시 시도해주세요.",
+  success: "결제가 완료되었습니다.",
+  review: "결제 확인 중입니다. 잠시 뒤 결제 내역에서 상태를 확인해 주세요.",
+  failed: "결제가 완료되지 않았습니다. 다시 시도해 주세요.",
 } as const;
 export default function CheckoutResult() {
   return (
@@ -35,22 +36,42 @@ function ResultBody() {
   const orders = useOrders((state) => ({
     detail: orderId ? state.detail.load(orderId) : state.detail,
   }));
-  const message =
-    payment && payment in MESSAGES
-      ? MESSAGES[payment as keyof typeof MESSAGES]
-      : "결제 결과를 확인할 수 없습니다.";
-  const order = orderId ? orders.detail.data : null;
+  const order =
+    orderId && orders.detail.data?.id === orderId ? orders.detail.data : null;
+  function resultMessage() {
+    if (sampleCourse) return "수강 신청 체험에서는 실제 결제가 없습니다.";
+    if (order?.status === "confirmed") {
+      if (!order.total)
+        return order.itemType === "course"
+          ? "무료 수강 신청을 마쳤습니다."
+          : "무료 주문을 마쳤습니다.";
+      return order.enrollmentId && order.courseId
+        ? MESSAGES.success + " ‘내 학기’에서 수업 일정을 확인할 수 있습니다."
+        : MESSAGES.success;
+    }
+    if (order && order.status !== "pending") return order.statusLabel;
+    if (payment === "failed") return MESSAGES.failed;
+    if (
+      payment === "review" ||
+      (payment === "success" &&
+        orderId &&
+        (order || orders.detail.isLoading) &&
+        !orders.detail.isError)
+    )
+      return MESSAGES.review;
+    return "결제 결과를 확인할 수 없습니다.";
+  }
   return (
     <>
-      <p className="mt-6 text-body">{message}</p>
+      <p className="mt-6 text-body">{resultMessage()}</p>
       {orderId ? (
         orders.detail.isError ? (
           <p className="mt-4 text-body-sm text-destructive">
             {orders.detail.error}
           </p>
-        ) : orders.detail.isLoading || !order ? (
+        ) : orders.detail.isLoading ? (
           <ResultBones />
-        ) : (
+        ) : !order ? null : (
           <section className="mt-4">
             <p className="text-body-sm text-muted-foreground">
               {order.displayNumber} · {order.itemTypeLabel}

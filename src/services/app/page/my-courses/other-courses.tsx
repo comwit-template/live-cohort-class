@@ -1,11 +1,13 @@
 "use client";
+import { sampleCourse } from "@/lib/course-mode";
 import Link from "next/link";
 import { useEnrollments } from "@/services/app/state/enrollments";
 
 /** 기수 없이 언제든 듣는 과정과 받은 수료증. 없으면 아무것도 그리지 않는다. */
 export function OtherCourses() {
-  const enrollments = useEnrollments((state) => state.list.suspend({ page: 1 }))
-    .data.items;
+  const enrollments = useEnrollments((state) =>
+    sampleCourse ? state.list.load({ page: 1 }) : state.list.suspend({ page: 1 }),
+  ).data.items;
   const shown = enrollments.filter(
     (item) => !item.cohortId || item.certificateId,
   );

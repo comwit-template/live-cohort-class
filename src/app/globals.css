@@ -174,7 +174,7 @@
 
 /* 첫 화면 벽. 칸 하나가 포스터 한 장(2:3)이고 가운데 칸은 비어 있다. */
 .wall {
-  --w: 20.8vw;
+  --w: max(230px, 20.8vw);
   --gap: 2vw;
   position: relative;
   height: max(calc(100svh - 128px), calc(var(--w) * 1.5 + 64px));
@@ -244,13 +244,13 @@
   transform: translate(-50%, -50%);
 }
 .wall-blank .sem-num {
-  font-size: calc(var(--w) * var(--fit, 0.8));
+  font-size: calc(var(--w) * var(--fit, 0.8) * 0.64);
   margin-left: -0.04em;
 }
 .wall-blank .sem-btn {
   width: 100%;
   min-height: 56px;
-  margin-top: auto;
+  flex-shrink: 0;
   font-size: 17px;
 }
 /* 떼어 낸 포스터의 테이프 자국 */
@@ -409,7 +409,7 @@
     grid-column: 2;
   }
   .wall {
-    --w: 60vw;
+    --w: max(216px, 60vw);
     --gap: 4vw;
     height: max(calc(100svh - 52px - 56px - 60px), calc(var(--w) * 1.5 + 48px));
   }

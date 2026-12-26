@@ -29,7 +29,7 @@ function Board() {
     state.list.suspend(ALL_COURSES),
   ).data.items.filter((item) => item.cohorts.length);
   if (!courses.length)
-    return <p className="text-body">다음 학기 시간표를 준비하고 있어요.</p>;
+    return <p className="text-body">아직 다음 학기 시간표가 없습니다.</p>;
   return (
     <TimetableBoard
       courses={courses}

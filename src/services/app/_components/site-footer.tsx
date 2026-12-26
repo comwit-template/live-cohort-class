@@ -28,17 +28,14 @@ export function SiteFooter() {
           ))}
         </nav>
       </div>
-      <p className="mt-6">
-        {siteInfo.company} · 대표 {siteInfo.owner} · 사업자등록번호{" "}
-        {siteInfo.businessNumber} · 통신판매업 {siteInfo.mailOrderNumber}
-        <br />
-        {[siteInfo.address, siteInfo.hours, siteInfo.phone, siteInfo.email]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
-      {sampleCourse && (
-        <p className="mt-3">
-          견본 학교예요. 신청해도 실제로 등록되거나 결제되지 않아요.
+      {!sampleCourse && (
+        <p className="mt-6">
+          {siteInfo.company} · 대표 {siteInfo.owner} · 사업자등록번호{" "}
+          {siteInfo.businessNumber} · 통신판매업 {siteInfo.mailOrderNumber}
+          <br />
+          {[siteInfo.address, siteInfo.hours, siteInfo.phone, siteInfo.email]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       )}
     </footer>

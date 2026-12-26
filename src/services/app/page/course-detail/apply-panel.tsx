@@ -30,14 +30,14 @@ function Action({ course, cohort, enrollment }: Apply) {
   if (cohort)
     return <CohortAction cohort={cohort} className="sem-btn w-full" point />;
   if (course.format === "cohort")
-    return <p className="text-label">다음 기수를 준비하고 있어요.</p>;
+    return <p className="text-label">다음 기수 일정은 미정입니다.</p>;
   return (
     <Link
       href={`/checkout/course/${course.id}`}
       className="sem-btn w-full"
       data-point
     >
-      {course.isFree ? "무료로 신청하기" : "신청하기"}
+      {course.isFree ? "무료 수강 신청하기" : "수강 신청하기"}
     </Link>
   );
 }
@@ -65,11 +65,12 @@ export function ApplyPanel({
             >
               {shortDay(cohort.startsAt)}
             </time>
+            <span className="mt-2 block text-label">개강일</span>
           </p>
           <dl className="mt-6 grid grid-cols-[64px_1fr] gap-y-2 text-body">
-            <dt className="text-soft-foreground">라이브</dt>
+            <dt className="text-soft-foreground">수업</dt>
             <dd>
-              {weekday(cohort.startsAt)}요일{" "}
+              매주 {weekday(cohort.startsAt)}요일{" "}
               {liveHours(cohort.startsAt, cohort.liveMinutes)}
             </dd>
             <dt className="text-soft-foreground">기간</dt>

@@ -140,6 +140,7 @@ export default function CourseDetail({
           {full?.instructor ? (
             <Link href={`/teachers#${full.instructor.id}`} className="block">
               <Photo
+                className="max-lg:max-w-[min(42vw,22svh)]"
                 image={full.instructor.image}
                 ratio="4 / 5"
                 focus="50% 20%"

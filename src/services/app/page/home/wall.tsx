@@ -4,7 +4,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@comwit/ui/icons";
 import { Button } from "@/lib/components/ui/button";
 import {
-  clock,
+  liveHours,
   shortDay,
   weekday,
   type BannerView,
@@ -82,7 +82,7 @@ export function Wall({
   const latest = hung.last === null ? null : works[hung.slots[hung.last]];
 
   return (
-    <section aria-label="학생 작업이 붙은 벽">
+    <section aria-label="포스터 전시">
       <div
         className="wall"
         style={{ background: banner?.color || undefined }}
@@ -141,12 +141,13 @@ export function Wall({
           ))}
           {next ? (
             <>
-              <p className="text-[15px] font-semibold tracking-[-0.02em] md:text-[17px]">
-                {next.course.title}
-                <br />
-                {next.cohort.name} 첫 라이브
+              <p className="line-clamp-2 text-[18px] font-bold leading-tight tracking-[-0.035em] md:text-[22px]">
+                {next.course.title} {next.cohort.name}
               </p>
-              <p className="mt-4">
+              <p className="mt-1 line-clamp-3 text-[14px] leading-snug break-keep md:text-[16px]">
+                {next.course.summary}
+              </p>
+              <p className="my-auto py-1">
                 <time
                   dateTime={next.cohort.startsAt}
                   className="sem-num block"
@@ -154,11 +155,20 @@ export function Wall({
                 >
                   {shortDay(next.cohort.startsAt)}
                 </time>
-                <span className="mt-3 block text-[15px] font-semibold md:text-[17px]">
-                  {weekday(next.cohort.startsAt)}요일{" "}
-                  {clock(next.cohort.startsAt)}
+                <span className="mt-2 block text-[14px] font-semibold md:text-[16px]">
+                  개강 · 매주 {weekday(next.cohort.startsAt)}요일{" "}
+                  {liveHours(next.cohort.startsAt, next.cohort.liveMinutes)}
+                </span>
+                <span className="mt-1 block text-[16px] font-bold md:text-[19px]">
+                  {next.cohort.dates.length}주 수강료 {next.course.priceLabel}
                 </span>
               </p>
+              <Link
+                href={`/schedule?course=${next.course.id}`}
+                className="sem-link self-start text-[14px] md:text-[16px]"
+              >
+                {next.cohort.dates.length}주 수업 내용 보기
+              </Link>
               <Link
                 href={
                   next.cohort.canEnroll || next.cohort.canWait
@@ -169,9 +179,9 @@ export function Wall({
                 data-point
               >
                 {next.cohort.canEnroll
-                  ? "신청하기"
+                  ? "수강 신청하기"
                   : next.cohort.canWait
-                    ? "대기 신청"
+                    ? "대기 신청하기"
                     : "과정 보기"}
               </Link>
             </>

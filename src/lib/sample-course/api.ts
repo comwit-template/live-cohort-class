@@ -255,9 +255,9 @@ function quote(
         ? null
         : cohort
           ? cohort.canWait
-            ? "모집이 끝났어요. 대기 신청을 남겨주세요."
-            : "지금은 신청할 수 없는 기수예요."
-          : "기수를 골라주세요.",
+            ? "모집을 마감했습니다. 대기 신청이 가능합니다."
+            : "현재 수강 신청을 받지 않는 기수입니다."
+          : "신청할 기수를 선택해 주세요.",
     refundLines: item.isFree
       ? []
       : refundPolicyLines(refundPolicy(), itemType === "course" ? "주" : "차시"),
@@ -298,7 +298,7 @@ export const sampleCheckout: CheckoutAPI = {
       cohort,
       blocked,
     } = quote(itemType, itemId, cohortId);
-    if (alreadyEnrolled) throw new Error("이미 신청했어요.");
+    if (alreadyEnrolled) throw new Error("이미 신청한 과정입니다.");
     if (blocked) throw new Error(blocked);
     const now = Date.now();
     const id = `sample-${now}`;
@@ -312,7 +312,7 @@ export const sampleCheckout: CheckoutAPI = {
     const order: OrderView = {
       id,
       number: id,
-      displayNumber: `견본-${String(now).slice(-6)}`,
+      displayNumber: `체험-${String(now).slice(-6)}`,
       customerId: visitor.id,
       customerEmail: visitor.email,
       itemType,
@@ -322,7 +322,7 @@ export const sampleCheckout: CheckoutAPI = {
       courseId: course?.id ?? null,
       productId: product?.id ?? null,
       status: "confirmed",
-      statusLabel: "견본 신청",
+      statusLabel: "신청 체험",
       paymentStatus: "sample",
       paymentLabel: "결제 없음",
       listPrice,
@@ -407,10 +407,10 @@ export const sampleOrders: OrdersAPI = {
   findAll: async (pageable) => paginate(load().orders, pageable),
   find: async (id) => pick(load().orders, id),
   cancel: async () => {
-    throw new Error("견본 신청은 취소할 것이 없어요.");
+    throw new Error("신청 체험은 취소할 것이 없어요.");
   },
   requestRefund: async () => {
-    throw new Error("견본 신청은 환불할 것이 없어요.");
+    throw new Error("신청 체험은 환불할 것이 없어요.");
   },
 };
 export const samplePurchases: PurchasesAPI = {
@@ -506,10 +506,11 @@ export const sampleCommunity: CommunityAPI = {
 };
 
 /** 내 학기와 대기 신청. 모두 이 브라우저에만 남는다. */
-export const sampleSemester: SemesterAPI = {
+export const sampleSemester = {
   findAll: async () => presentSemesters(),
-  waits: async () => load().waits,
-  async join({ cohortId, name, email, phone }) {
+  // 각 기수의 대기 명단에는 이 브라우저에서 신청한 한 사람만 있다.
+  waits: async () => load().waits.map((wait) => ({ ...wait, order: 1 })),
+  async join({ cohortId }: { cohortId: string }) {
     const course = sampleData.courses.find((entry) =>
       sampleCohortViews(entry.id).some((cohort) => cohort.id === cohortId),
     );
@@ -531,9 +532,9 @@ export const sampleSemester: SemesterAPI = {
             courseId: course.id,
             courseTitle: course.title,
             userId: visitor.id,
-            name,
-            email,
-            phone,
+            name: "",
+            email: "",
+            phone: "",
             status: "waiting",
             statusLabel: "대기 중",
             order: null,
@@ -548,4 +549,4 @@ export const sampleSemester: SemesterAPI = {
   async leave(waitId) {
     update({ waits: load().waits.filter((wait) => wait.id !== waitId) });
   },
-};
+} satisfies SemesterAPI;

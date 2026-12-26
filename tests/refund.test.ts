@@ -134,7 +134,7 @@ it("기준보다 손님에게 불리한 설정은 받지 않고 넉넉한 설정
   for (const unit of ["주", "차시"] as const)
     expect(refundPolicyLines(refundPolicy(), unit).join()).not.toContain("%");
   expect(refundPolicyLines(refundPolicy({ windowDays: 14, fullProgress: 20 }), "주")[1]).toContain(
-    "14일 안에는 지난 주의 비율이 20%",
+    "14일 이내에 환불을 신청하고 수업이 끝난 주의 비율이 20% 미만",
   );
 });
 
@@ -198,10 +198,10 @@ it("시작한 뒤에 자리를 받아 들어온 사람은 결제할 때 남은 �
 it("기수제 글은 주로 말하고 계산과 같은 식을 쓴다", () => {
   const quote = live(kst("2027-03-31T09:00:00"));
   expect(refundFormula(quote.lines[0])).toBe("680,000원 ÷ 8주 × 3주");
-  expect(refundSummary(quote)).toBe("낸 금액에서 지난 주만큼만 빼고 돌려드려요.");
+  expect(refundSummary(quote)).toBe("낸 금액에서 수업이 끝난 주만큼만 빼고 돌려드립니다.");
   expect(refundSummary(live(kst("2027-06-01T09:00:00")))).toContain("라이브가 모두 끝나");
   const text = refundPolicyLines(refundPolicy(), "주").join("\n");
-  expect(text).toContain("첫 라이브 전에 신청하면 낸 금액을 모두");
-  expect(text).toContain("출석하지 않은 주도 세고, 라이브를 쉬는 주는 세지 않아요");
+  expect(text).toContain("첫 실시간 수업이 끝나기 전에 환불을 신청하면 전액");
+  expect(text).toContain("결석한 수업은 포함하고 휴강은 제외합니다.");
   expect(text).not.toContain("차시");
 });

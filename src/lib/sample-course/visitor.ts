@@ -17,7 +17,7 @@ import { sampleCohorts, sampleSeats } from "./cohorts";
 /** 로그인 없이 쓰는 견본 수강생. 강의실과 신청 화면이 로그인한 수강생과 같은 길로 열린다. */
 export const visitor: User = {
   id: "sample-student",
-  name: "견본 수강생",
+  name: "체험 수강생",
   email: "sample@example.com",
   emailVerified: true,
   createdAt: new Date(0),
@@ -102,7 +102,7 @@ export function presentEnrollment(courseId: string): EnrollmentView | null {
     cohortId: entry.cohort?.id ?? null,
     cohortName: entry.cohort?.name ?? null,
     source: "free",
-    sourceLabel: "견본",
+    sourceLabel: "수강 체험",
     status: "active",
     statusLabel: "수강 중",
     progressPercent: Math.round((completed / course.lessonCount) * 100),

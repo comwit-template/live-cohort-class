@@ -115,6 +115,10 @@ export default function Checkout({
               >
                 쿠폰 제거
               </Button>
+            ) : sampleCourse ? (
+              <Link href="/courses" className="sem-btn">
+                과정 목록 보기
+              </Link>
             ) : (
               <Link href="/login" className="sem-btn">
                 {siteText.pages["login"]}
@@ -126,7 +130,7 @@ export default function Checkout({
         ) : data.alreadyEnrolled ? (
           <div className="mt-10">
             <p className="text-[20px] font-semibold tracking-[-0.03em]">
-              {isCourse ? "이미 신청한 과정이에요." : "이미 구매한 상품이에요."}
+              {isCourse ? "이미 신청한 과정입니다." : "이미 구매한 상품입니다."}
             </p>
             <Link
               href={isCourse ? "/account/courses" : "/account/products"}
@@ -216,8 +220,9 @@ export default function Checkout({
             </p>
             {sampleCourse ? (
               <p className="mt-4 text-body text-soft-foreground">
-                견본 학교라 실제로 신청되거나 결제되지 않아요. 이 브라우저의 내
-                학기에만 남아요.
+                {isCourse
+                  ? "이 브라우저의 ‘내 학기’에만 저장합니다. 실제 수강 신청이나 결제는 없습니다."
+                  : "이 브라우저에만 저장합니다. 실제 주문이나 결제는 없습니다."}
               </p>
             ) : null}
             {checkout.error ? (
@@ -246,10 +251,12 @@ export default function Checkout({
                 onClick={startPayment}
               >
                 {sampleCourse
-                  ? "견본으로 신청하기"
+                  ? isCourse
+                    ? "수강 신청 체험하기"
+                    : "구매 체험하기"
                   : data.isFree
                     ? "무료로 신청하기"
-                    : "결제로 넘어가기"}
+                    : "결제 수단 선택하기"}
               </Button>
             )}
           </>

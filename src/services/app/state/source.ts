@@ -32,4 +32,5 @@ export const enrollments = sampleCourse ? sampleEnrollments : liveEnrollments;
 export const orders = sampleCourse ? sampleOrders : liveOrders;
 export const purchases = sampleCourse ? samplePurchases : livePurchases;
 export const semester = sampleCourse ? sampleSemester : liveSemester;
+export const previewWait = sampleCourse ? sampleSemester.join : null;
 export const user = sampleCourse ? sampleUser : liveUser;

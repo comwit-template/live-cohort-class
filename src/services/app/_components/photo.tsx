@@ -19,7 +19,14 @@ export function Photo({
 }) {
   return (
     <div
-      className={cn("w-full overflow-hidden bg-[#cfd2d4]", className)}
+      aria-hidden={image ? undefined : true}
+      className={cn(
+        "w-full overflow-hidden",
+        image
+          ? "bg-[#cfd2d4]"
+          : "border border-foreground/20 bg-foreground/[0.025]",
+        className,
+      )}
       style={{ aspectRatio: ratio }}
     >
       {image ? (

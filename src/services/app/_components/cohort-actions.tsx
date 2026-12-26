@@ -15,20 +15,20 @@ export function CohortAction({
   if (cohort.canEnroll)
     return (
       <Link href={href} className={className} data-point={point || undefined}>
-        {cohort.name} 신청하기
+        {cohort.name} 수강 신청하기
       </Link>
     );
   if (cohort.canWait)
     return (
       <Link href={href} className={className} data-line>
-        {cohort.name} 대기 신청
+        {cohort.name} 대기 신청하기
       </Link>
     );
   return (
     <p className="flex min-h-[52px] items-center text-label">
       {cohort.recruit === "upcoming"
-        ? `${cohort.name} 모집은 ${shortDay(cohort.enrollFrom)}에 열려요`
-        : `${cohort.name} 모집은 끝났어요`}
+        ? `${cohort.name} 모집 시작일 · ${shortDay(cohort.enrollFrom)}`
+        : `${cohort.name} 모집 마감`}
     </p>
   );
 }

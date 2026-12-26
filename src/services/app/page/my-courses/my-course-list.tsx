@@ -1,8 +1,10 @@
 "use client";
+import { sampleCourse } from "@/lib/course-mode";
 
 import Link from "next/link";
 import { siteText } from "@/lib/ui-text";
 import { useSemester } from "@/services/app/state/semester";
+import { MyCourseListSkeleton } from "./skeleton";
 import { OtherCourses } from "./other-courses";
 import { SemesterBoard } from "./semester-board";
 import { WaitList } from "./wait-list";
@@ -11,11 +13,12 @@ import { WaitList } from "./wait-list";
 // 신청한 기수의 시간표가 그대로 내 학기가 되고, 이번 주가 맨 앞에 온다.
 export function MyCourseList() {
   const semester = useSemester((state) => ({
-    list: state.list.suspend(),
+    list: sampleCourse ? state.list.load() : state.list.suspend(),
     waits: state.waits.load(),
     busy: state.isSaving,
     actions: state.actions,
   }));
+  if (semester.list.isLoading) return <MyCourseListSkeleton />;
   // 진행 중인 것, 곧 시작할 것, 끝난 것 순서다.
   const rank = { running: 0, before: 1, ended: 2 };
   const semesters = [...semester.list.data].sort(
@@ -35,8 +38,7 @@ export function MyCourseList() {
       {empty ? (
         <div className="mt-6">
           <p className="sem-prose">
-            신청한 과정의 시간표가 여기에 열려요. 이번 주 라이브와 과제가 맨
-            앞에 와요.
+            아직 신청한 과정이 없습니다.
           </p>
           <Link href="/courses" className="sem-btn mt-8">
             과정 보기

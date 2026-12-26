@@ -1,8 +1,10 @@
 "use client";
+import { sampleCourse } from "@/lib/course-mode";
 
 import Link from "next/link";
 import { useOrders } from "@/services/app/state/orders";
 import { siteText, courseText } from "@/lib/ui-text";
+import { OrderListSkeleton } from "./skeleton";
 import { Pager } from "@/lib/components/ui/pager";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 
@@ -10,10 +12,11 @@ import { EmptyState } from "@/lib/components/ui/empty-state";
 
 export function OrderList() {
   const orders = useOrders((state) => ({
-    list: state.list.suspend({ page: state.page }),
+    list: sampleCourse ? state.list.load({ page: state.page }) : state.list.suspend({ page: state.page }),
     actions: state.actions,
   }));
   const list = orders.list;
+  if (list.isLoading) return <OrderListSkeleton />;
   return (
     <>
       {list.isError ? (

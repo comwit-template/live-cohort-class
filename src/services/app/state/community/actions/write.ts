@@ -1,3 +1,4 @@
+import { sampleCourse } from "@/lib/course-mode";
 import { action } from "@comwit/state";
 import { community as api } from "../../source";
 import { mutate } from "@/lib/course-state";
@@ -14,7 +15,7 @@ export const writeActions = action<DomainActions>(({ state }) => {
         async () => {
           id = await api.writeReview(input);
         },
-        "수강평을 남겼습니다.",
+        sampleCourse ? "이 브라우저에 저장했습니다." : "수강평을 남겼습니다.",
       );
       return id;
     }
@@ -25,7 +26,7 @@ export const writeActions = action<DomainActions>(({ state }) => {
         async () => {
           id = await api.askQuestion(input);
         },
-        "질문을 등록했습니다.",
+        sampleCourse ? "이 브라우저에 저장했습니다." : "질문을 등록했습니다.",
       );
       return id;
     }
@@ -36,7 +37,7 @@ export const writeActions = action<DomainActions>(({ state }) => {
         async () => {
           id = await api.comment(input);
         },
-        "댓글을 남겼습니다.",
+        sampleCourse ? "이 브라우저에 저장했습니다." : "댓글을 남겼습니다.",
       );
       return id;
     }

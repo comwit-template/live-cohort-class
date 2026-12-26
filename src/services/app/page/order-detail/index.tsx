@@ -1,4 +1,5 @@
 "use client";
+import { sampleCourse } from "@/lib/course-mode";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -12,13 +13,14 @@ import {
   RefundPolicy,
 } from "@/services/app/_components/refund-estimate";
 
-export { OrderDetailSkeleton } from "./skeleton";
+import { OrderDetailSkeleton } from "./skeleton";
+export { OrderDetailSkeleton };
 
 /** 신청한 뒤에 금액이 바뀌는지. 기수제는 신청한 때로 셈해 처리가 늦어져도 그대로다. */
 const afterRequest = {
-  주: "신청한 때까지 지난 주로 셈해서 처리가 늦어져도 금액은 줄지 않아요.",
-  차시: "신청한 뒤에 차시를 더 들으면 금액이 줄어요.",
-  파일: "신청한 뒤에 파일을 더 내려받으면 금액이 줄어요.",
+  주: "환불 신청 시점까지 끝난 수업을 기준으로 계산하므로 처리 기간은 환불액에 영향을 주지 않습니다.",
+  차시: "신청 후 차시를 더 들으면 환불액이 줄어듭니다.",
+  파일: "신청 후 파일을 더 내려받으면 환불액이 줄어듭니다.",
 };
 
 // 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md).
@@ -27,7 +29,7 @@ const afterRequest = {
 export default function OrderDetail({ orderId }: { orderId: string }) {
   const [reason, setReason] = useState("");
   const orders = useOrders((state) => ({
-    detail: state.detail.suspend(orderId),
+    detail: sampleCourse ? state.detail.load(orderId) : state.detail.suspend(orderId),
     isSaving: state.isSaving,
     error: state.error,
     actions: state.actions,
@@ -35,6 +37,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
   const detail = orders.detail;
   const order = detail.data;
 
+  if (detail.isLoading) return <OrderDetailSkeleton />;
   if (detail.isError)
     return (
       <main className="sem-wrap pt-12 pb-32 md:pt-24">
@@ -69,7 +72,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
         <dt className="text-muted-foreground">상태</dt>
         <dd>{order.statusLabel} · {order.paymentLabel}</dd>
-        <dt className="text-muted-foreground">주문일</dt>
+        <dt className="text-muted-foreground">{sampleCourse ? "체험일" : "주문일"}</dt>
         <dd>{order.createdLabel}</dd>
         <dt className="text-muted-foreground">정가</dt>
         <dd>{order.listPriceLabel}</dd>
@@ -80,7 +83,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           {order.couponDiscountLabel}
           {order.couponCode ? ` (${order.couponCode})` : ""}
         </dd>
-        <dt className="text-muted-foreground">결제 금액</dt>
+        <dt className="text-muted-foreground">{order.paymentStatus === "sample" ? "표시 금액" : "결제 금액"}</dt>
         <dd>{order.totalLabel}</dd>
       </dl>
 
@@ -138,7 +141,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             <div className="mt-4 max-w-xl">
               <RefundEstimate quote={order.refundRequest.quote} />
               <p className="mt-3 text-body-sm break-keep text-soft-foreground">
-                학교가 확인하면 바로 환불해요.{" "}
+                학교에서 신청 내용을 확인한 뒤 환불합니다.{" "}
                 {afterRequest[order.refundRequest.quote.unit]}
               </p>
             </div>
@@ -189,7 +192,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           </div>
           <p className="mt-3 text-body-sm break-keep text-soft-foreground">
             {afterRequest[order.refundQuote.unit]} 환불이 끝나면 이{" "}
-            {order.itemType === "course" ? "과정은" : "상품은"} 더 볼 수 없어요.
+            {order.itemType === "course" ? "과정은" : "상품은"} 더 이상 이용할 수 없습니다.
           </p>
           <RefundPolicy
             lines={order.refundQuote.policy}

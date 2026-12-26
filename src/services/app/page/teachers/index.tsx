@@ -30,7 +30,7 @@ function TeacherList() {
         <li
           key={teacher.id}
           id={teacher.id}
-          className="grid scroll-mt-8 items-end gap-6 md:grid-cols-12 md:gap-10"
+          className="grid scroll-mt-8 items-start gap-4 max-md:grid-cols-[min(28vw,16svh)_1fr] md:items-end md:grid-cols-12 md:gap-10"
         >
           <Photo
             image={teacher.image}
@@ -49,7 +49,8 @@ function TeacherList() {
             }
           >
             <h2 className="sem-h2">{teacher.name}</h2>
-            <p className="sem-prose mt-5">{teacher.bio}</p>
+            <p className="mt-2 text-label font-semibold">{teacher.title}</p>
+            <p className="sem-prose mt-3 max-md:text-[15px]">{teacher.bio}</p>
             <ul className="mt-6 border-t border-[color:var(--line-strong)]">
               {catalog.courses.data.items
                 .filter((course) => course.instructorId === teacher.id)

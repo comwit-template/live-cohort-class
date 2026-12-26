@@ -17,7 +17,7 @@ export const emptyContact: LeadContact = {
 export function ContactFields({
   value,
   onChange,
-  consent = "안내 메일과 문자를 받을게요",
+  consent = "안내 메일과 문자 수신에 동의합니다.",
 }: {
   value: LeadContact;
   onChange(value: LeadContact): void;

@@ -37,7 +37,7 @@ function ReviewList({ courseId }: { courseId: string }) {
         <p className="mt-2 text-body-sm text-destructive">{reviews.error}</p>
       ) : reviews.data.items.length === 0 ? (
         <p className="mt-4 text-body text-soft-foreground">
-          아직 남긴 수강평이 없어요.
+          아직 수강평이 없습니다.
         </p>
       ) : (
         <ul aria-busy={reviews.isFetching} className="mt-2 flex flex-col gap-3">

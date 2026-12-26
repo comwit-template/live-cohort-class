@@ -46,7 +46,7 @@ export function CourseList() {
       ) : list.data.items.length === 0 ? (
         <EmptyState
           className="mt-10"
-          title="이 분야의 과정을 준비하고 있어요"
+          title="이 분야에는 아직 과정이 없습니다"
         />
       ) : (
         <ul

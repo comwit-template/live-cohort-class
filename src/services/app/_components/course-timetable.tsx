@@ -28,7 +28,7 @@ export function CourseTimetable({
     course.cohorts.find((item) => item.id === picked) ??
     pickCohort(course.cohorts);
   if (!cohort)
-    return <p className="mt-6 text-body">다음 기수를 준비하고 있어요.</p>;
+    return <p className="mt-6 text-body">다음 기수 일정은 미정입니다.</p>;
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-2 pb-5">

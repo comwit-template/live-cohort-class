@@ -6,8 +6,7 @@ export function SampleNotice({ title }: { title: string }) {
     <main className="course-narrow">
       <h1 className="course-title">{title}</h1>
       <p className="mb-6 text-body text-soft-foreground">
-        견본 학교라 로그인과 결제가 없어요. 신청한 과정은 이 브라우저에만
-        남아요.
+        로그인 없이 수강 신청을 체험할 수 있습니다. 신청 내역은 이 브라우저에만 저장하며 실제 결제는 없습니다.
       </p>
       <Link href="/courses" className="sem-btn">
         과정 보기

@@ -46,8 +46,8 @@ export function SemesterBoard({ semester }: { semester: SemesterView }) {
                 className="size-2.5 rounded-full bg-point"
               />
               {cohort.currentWeek
-                ? `이번 주, ${week.number}주`
-                : `첫 주까지 ${left}일`}
+                ? `이번 주 · ${week.number}주차`
+                : `개강까지 ${left}일`}
             </p>
             <time
               dateTime={week.startsAt}
@@ -78,7 +78,7 @@ export function SemesterBoard({ semester }: { semester: SemesterView }) {
                   rel="noreferrer"
                   className="sem-btn"
                 >
-                  라이브 들어가기
+                  실시간 수업 입장
                 </a>
               ) : null}
               <Link
@@ -86,21 +86,21 @@ export function SemesterBoard({ semester }: { semester: SemesterView }) {
                 className="sem-btn"
                 data-line={semester.liveUrl ? true : undefined}
               >
-                {week.number}주 교실 열기
+                {week.number}주차 교실 열기
               </Link>
             </div>
             {semester.liveUrl ? null : (
               <p className="mt-4 text-body text-soft-foreground">
                 {sampleCourse
-                  ? "견본이라 라이브 접속 주소가 없어요. 관리자에서 기수마다 넣어요."
-                  : "라이브 접속 주소는 준비되면 여기에 나와요."}
+                  ? "수강 신청 체험 중입니다. 실제 등록이나 결제 없이 주차별 자료를 볼 수 있습니다."
+                  : "아직 실시간 수업 접속 링크가 없습니다."}
               </p>
             )}
           </div>
         </div>
       ) : (
         <p className="sem-h2 mt-3 border-t-2 border-foreground pt-8">
-          {semester.weeks.length}주를 모두 마쳤어요
+          {semester.weeks.length}주 수업이 끝났습니다
         </p>
       )}
       <div className="mt-14">
@@ -114,8 +114,8 @@ export function SemesterBoard({ semester }: { semester: SemesterView }) {
                 className="sem-link text-label"
               >
                 {semester.weeks[row.number - 1].completed
-                  ? "다시 보기, 마침"
-                  : "다시 보기"}
+                  ? "수업 자료 · 완료"
+                  : "수업 자료 및 다시 보기"}
               </Link>
             ) : null
           }

@@ -1,4 +1,5 @@
 "use client";
+import { sampleCourse } from "@/lib/course-mode";
 
 import { useState } from "react";
 import { useCommunity } from "@/services/app/state/community";
@@ -31,6 +32,7 @@ export function ReviewForm({
   return (
     <section className="flex max-w-lg flex-col gap-2">
       <h2 className="text-[26px] font-bold tracking-[-0.04em]">{courseText.reviews}</h2>
+      {sampleCourse && <p className="text-body">수강평은 이 브라우저에만 저장하며 다른 사람에게 공개하지 않습니다.</p>}
       <Select value={rating} onValueChange={setRating}>
         <SelectTrigger>
           <SelectValue />

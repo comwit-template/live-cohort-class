@@ -1,4 +1,5 @@
 "use client";
+import { sampleCourse } from "@/lib/course-mode";
 
 import { useState } from "react";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -50,6 +51,7 @@ export function QnaPanel({
           {questions.data.total}
         </span>
       </h2>
+      {sampleCourse && <p className="text-body">과제와 질문, 댓글은 이 브라우저에만 저장합니다. 강사에게 전송하지 않습니다.</p>}
 
       <div className="flex max-w-2xl flex-col gap-2">
         <Input
@@ -86,7 +88,7 @@ export function QnaPanel({
             await catalog.actions.refreshQuestions();
           }}
         >
-          올리기
+          {sampleCourse ? "이 브라우저에 저장" : "올리기"}
         </Button>
       </div>
 
@@ -169,7 +171,7 @@ export function QnaPanel({
                           ]);
                         }}
                       >
-                        댓글 남기기
+                        {sampleCourse ? "댓글 저장" : "댓글 남기기"}
                       </Button>
                     </>
                   )}

@@ -27,7 +27,7 @@ export function CohortPicker({
           <p className="flex items-end gap-4">
             <span
               key={cohort.id}
-              className="sem-num tt-swap text-[96px] md:text-[132px]"
+              className="sem-num tt-swap whitespace-nowrap text-[min(17vw,96px)] md:text-[min(10vw,120px)]"
             >
               {shortDay(cohort.startsAt)}
               <span className="mx-[0.12em] font-normal">–</span>
@@ -38,11 +38,11 @@ export function CohortPicker({
             매주 {weekday(cohort.startsAt)}요일{" "}
             {liveHours(cohort.startsAt, cohort.liveMinutes)}
             <br />
-            라이브 {cohort.dates.length}번, 정원 {cohort.capacity}명
+            실시간 수업 {cohort.dates.length}회 · 정원 {cohort.capacity}명
           </p>
         </div>
       ) : (
-        <p className="mt-6 text-body">기수를 골라주세요.</p>
+        <p className="mt-6 text-body">신청할 기수를 선택해 주세요.</p>
       )}
     </section>
   );

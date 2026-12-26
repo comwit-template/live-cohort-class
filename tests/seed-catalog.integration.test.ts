@@ -31,6 +31,7 @@ import {
 } from "@/server/repository";
 import {
   presentBanner,
+  presentInstructor,
   presentCourseDetail,
   presentNotice,
   presentProductDetail,
@@ -219,4 +220,21 @@ it("keeps the owner's edits when it runs again", async () => {
   expect((await catalogRepository.findInstructors()).length).toBe(
     sampleData.instructors.length,
   );
+});
+
+it("keeps instructor photos optional through import, upload and removal", async () => {
+  await seedCatalog(await uploaded());
+  const [teacher] = (await catalogRepository.findPublicInstructors()).map(presentInstructor);
+  expect(teacher.image).toBeNull();
+  const storageKey = "instructors/fixture.webp";
+  const image = { url: "https://assets.invalid/" + storageKey, width: 960, height: 1200 };
+  await context.db!.insert(schema.mediaAssets).values({
+    id: uuid(), storageKey, status: "ready", image: JSON.stringify(image),
+    ownerId: "owner", createdAt: new Date(), updatedAt: new Date(),
+  });
+  for (const photo of [image, null]) {
+    await catalogRepository.saveInstructor({ ...teacher, image: photo }, "owner");
+    const row = (await catalogRepository.findPublicInstructors()).find((item) => item.id === teacher.id)!;
+    expect(presentInstructor(row)).toMatchObject({ image: photo, name: teacher.name });
+  }
 });

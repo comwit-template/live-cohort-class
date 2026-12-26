@@ -192,8 +192,8 @@ export default function Learn({
               ) : (
                 <p className="flex aspect-video w-full items-end bg-[#17181a] p-6 text-[17px] text-white md:p-10 md:text-[20px]">
                   {sampleCourse
-                    ? "라이브가 끝나면 다시 보기가 여기에 올라와요."
-                    : "아직 올라온 다시 보기가 없어요."}
+                    ? "녹화 영상은 없습니다. 아래에서 수업 자료와 과제를 확인할 수 있습니다."
+                    : "아직 등록한 녹화 영상이 없습니다."}
                 </p>
               )}
             </div>
@@ -219,7 +219,7 @@ export default function Learn({
                   disabled={entry?.completed}
                   onClick={() => onEnded(0)}
                 >
-                  {entry?.completed ? "이번 주를 마쳤어요" : "이번 주 마치기"}
+                  {entry?.completed ? "이번 주 학습 완료" : "이번 주 마치기"}
                 </Button>
               )}
               <span className="grow" />
@@ -270,7 +270,7 @@ export default function Learn({
           </aside>
         </div>
       ) : (
-        <p className="mt-10 text-body">아직 올라온 자료가 없어요.</p>
+        <p className="mt-10 text-body">아직 수업 자료가 없습니다.</p>
       )}
     </main>
   );
